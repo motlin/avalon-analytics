@@ -10,7 +10,8 @@
 import * as fs from 'node:fs';
 import type {Game} from '../app/models/game';
 import {annotateGame, getGameStats} from '../app/models/gameAnnotator';
-import {LOGS_DIR, listGameLogFiles} from './game-log-files';
+import {requireEnv} from './env';
+import {listGameLogFiles} from './game-log-files';
 
 interface PredicateStats
 {
@@ -100,7 +101,7 @@ function analyzeGames(logsDir: string): Map<string, PredicateStats>
 
 function main()
 {
-	const logsDir = process.argv[2] || LOGS_DIR;
+	const logsDir = process.argv[2] || requireEnv('AVALON_LOGS_DIR', 'path to the avalonlogs logs directory');
 
 	if (!fs.existsSync(logsDir))
 	{

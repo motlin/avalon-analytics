@@ -12,15 +12,17 @@
  *   --batch-size N  Number of games per SQL batch (default: 1000)
  *
  * This script reads game JSON files from the per-server directories under
- * /Users/craig/projects/avalonlogs/logs (for example logs/georgyo-avalon)
+ * $AVALON_LOGS_DIR (for example logs/georgyo-avalon)
  * and inserts them into the RawGameData table via wrangler d1 execute.
  */
 
 import {execSync} from 'child_process';
 import * as fs from 'fs';
 import {z} from 'zod';
-import {LOGS_DIR, listGameLogFiles, type GameLogFile} from './game-log-files';
+import {requireEnv} from './env';
+import {listGameLogFiles, type GameLogFile} from './game-log-files';
 
+const LOGS_DIR = requireEnv('AVALON_LOGS_DIR', 'path to the avalonlogs logs directory');
 const DATABASE_NAME = 'avalon-analytics-juicy-tyrannosaurus';
 const DEFAULT_BATCH_SIZE = 1000;
 
