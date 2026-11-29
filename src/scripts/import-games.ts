@@ -11,16 +11,16 @@
  *   --limit N     Limit number of games to import
  *   --batch-size N  Number of games per SQL batch (default: 1000)
  *
- * This script reads game JSON files from /Users/craig/projects/avalonlogs/logs
+ * This script reads game JSON files from the per-server directories under
+ * /Users/craig/projects/avalonlogs/logs (for example logs/georgyo-avalon)
  * and inserts them into the RawGameData table via wrangler d1 execute.
  */
 
 import {execSync} from 'child_process';
 import * as fs from 'fs';
-import * as path from 'path';
 import {z} from 'zod';
+import {LOGS_DIR, listGameLogFiles, type GameLogFile} from './game-log-files';
 
-const LOGS_DIR = '/Users/craig/projects/avalonlogs/logs';
 const DATABASE_NAME = 'avalon-analytics-juicy-tyrannosaurus';
 const DEFAULT_BATCH_SIZE = 1000;
 
@@ -97,19 +97,10 @@ function extractPlayerUids(game: object): string[]
 	return gameObj.players.map((p) => p.uid).filter((uid): uid is string => typeof uid === 'string');
 }
 
-function getGameFiles(limit: number | null): string[]
+function getGameFiles(limit: number | null): GameLogFile[]
 {
-	const files = fs.readdirSync(LOGS_DIR).filter((f) => !f.startsWith('.'));
-
-	// Sort by filename (which is timestamp-based) for consistent ordering
-	files.sort();
-
-	if (limit !== null)
-	{
-		return files.slice(0, limit);
-	}
-
-	return files;
+	const files = listGameLogFiles(LOGS_DIR);
+	return limit === null ? files : files.slice(0, limit);
 }
 
 function buildInsertSQL(firebaseKey: string, gameJson: object, createdAt: Date): string[]
@@ -231,7 +222,7 @@ async function main()
 
 	const existingIds = getExistingGameIds(args.local);
 	const allFiles = getGameFiles(args.limit);
-	const files = allFiles.filter((filename) => !existingIds.has(filename));
+	const files = allFiles.filter((file) => !existingIds.has(file.firebaseKey));
 
 	console.log(`Found ${allFiles.length} game files, ${files.length} new to import`);
 
@@ -249,18 +240,16 @@ async function main()
 	{
 		if (interrupted) break;
 
-		const filename = files[index];
-		const filePath = path.join(LOGS_DIR, filename);
+		const {firebaseKey, filePath} = files[index];
 
 		try
 		{
 			const content = fs.readFileSync(filePath, 'utf-8');
 			const gameJson = JSON.parse(content);
 
-			const timestampMatch = filename.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)/);
+			const timestampMatch = firebaseKey.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)/);
 			const createdAt = timestampMatch ? new Date(timestampMatch[1]) : new Date();
 
-			const firebaseKey = filename;
 			gameJson.id = firebaseKey;
 
 			statements.push(...buildInsertSQL(firebaseKey, gameJson, createdAt));
@@ -268,7 +257,7 @@ async function main()
 		}
 		catch (error)
 		{
-			console.error(`Error reading/parsing ${filename}:`, error);
+			console.error(`Error reading/parsing ${filePath}:`, error);
 			errorCount++;
 		}
 
