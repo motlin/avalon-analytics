@@ -6,10 +6,27 @@ logs
 *.log
 npm-debug.log*
 pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
 # Environment variables
 .env
+.envrc
 .dev.vars
+
+# Local branch marker for justfile recipes
+JUSTFILE_BRANCH
+
+# Local documentation and context
+.llm/
+/.claude/*
+!/.claude/commands/
+!/.claude/includes/
+/.claude/settings.local.json
+CLAUDE.local.md
+
+# Fallow cache
+.fallow/
 
 # Vite build output
 dist
