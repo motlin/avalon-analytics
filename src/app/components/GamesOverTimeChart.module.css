@@ -1,0 +1,160 @@
+.container
+{
+	/* 🎨 Categorical slots, validated against each other on the white surface. */
+	--series-mine: #257de0;
+	--series-known: #f47230;
+	--series-unknown: #00b894;
+	--gridline: #e7e7e7;
+	--axis: #c2c2c2;
+
+	margin-bottom: 2rem;
+}
+
+.title
+{
+	margin: 0 0 0.25rem 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+.subtitle
+{
+	margin: 0 0 0.75rem 0;
+	color: hsl(var(--muted-foreground));
+	font-size: 0.875rem;
+}
+
+.panel
+{
+	margin-bottom: 0.75rem;
+}
+
+.panelTitle
+{
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	margin: 0;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.panelTotal
+{
+	color: hsl(var(--muted-foreground));
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+
+.swatch
+{
+	width: 0.75rem;
+	height: 0.75rem;
+	border-radius: 2px;
+}
+
+.chart
+{
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.seriesMine
+{
+	fill: var(--series-mine);
+	background-color: var(--series-mine);
+}
+
+.seriesKnown
+{
+	fill: var(--series-known);
+	background-color: var(--series-known);
+}
+
+.seriesUnknown
+{
+	fill: var(--series-unknown);
+	background-color: var(--series-unknown);
+}
+
+.gridline
+{
+	stroke: var(--gridline);
+	stroke-width: 1;
+}
+
+.baseline
+{
+	stroke: var(--axis);
+	stroke-width: 1;
+}
+
+.yTick,
+.xTick
+{
+	fill: hsl(var(--muted-foreground));
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
+
+.yTick
+{
+	text-anchor: end;
+}
+
+.xTick
+{
+	text-anchor: middle;
+}
+
+.hitArea
+{
+	fill: transparent;
+}
+
+.month:hover .hitArea
+{
+	fill: hsl(var(--muted));
+}
+
+.tableDetails
+{
+	margin-top: 0.5rem;
+	font-size: 0.875rem;
+}
+
+.tableDetails summary
+{
+	cursor: pointer;
+	color: hsl(var(--muted-foreground));
+}
+
+.table
+{
+	width: 100%;
+	margin-top: 0.5rem;
+	border-collapse: collapse;
+}
+
+.table th,
+.table td
+{
+	padding: 0.375rem 0.75rem;
+	text-align: left;
+	border-bottom: 1px solid hsl(var(--border));
+}
+
+.headerMonth,
+.headerNum
+{
+	font-weight: 600;
+	background-color: hsl(var(--muted));
+}
+
+.table .headerNum,
+.table .numCell
+{
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}

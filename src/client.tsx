@@ -13,6 +13,7 @@ import '@/app/components/EndGameEventHandler.module.css';
 import '@/app/components/EventHandler.module.css';
 import '@/app/components/Game.module.css';
 import '@/app/components/GameInterface.module.css';
+import '@/app/components/GamesOverTimeChart.module.css';
 import '@/app/components/GameParticipants.module.css';
 import '@/app/components/GamePlayerList.module.css';
 import '@/app/components/Lobby.module.css';

@@ -1,6 +1,7 @@
 import {env} from 'cloudflare:workers';
 import type {RequestInfo} from 'rwsdk/worker';
 import {Breadcrumb} from '../../components/Breadcrumb';
+import {GamesOverTimeChart} from '../../components/GamesOverTimeChart';
 import {LocalTimestamp} from '../../components/LocalTimestamp';
 import {LossReasonStats} from '../../components/LossReasonStats';
 import {PersonAnnotationStats} from '../../components/PersonAnnotationStats';
@@ -15,6 +16,7 @@ import
 	loadPersonAnnotationStats,
 } from '../../models/annotationStatistics';
 import {type Game, GameSchema} from '../../models/game';
+import {type MonthlyGameCounts, countGamesByMonth, loadGamePlayerCounts} from '../../models/gamesOverTime';
 import {type PersonStatistics, loadPersonStatsFromDb} from '../../models/player-statistics';
 import {getPersonService} from '../../services/person';
 import {db, setupDb} from '@/db';
@@ -42,6 +44,7 @@ export async function PersonDetail({params, request}: RequestInfo)
 	let personUids: string[] = [];
 	let stats: PersonStatistics | null = null;
 	let annotationProfile: PersonAnnotationProfile | null = null;
+	let gamesByMonth: MonthlyGameCounts[] = [];
 
 	try
 	{
@@ -95,6 +98,8 @@ export async function PersonDetail({params, request}: RequestInfo)
 		{
 			annotationProfile = computePersonAnnotationProfile(rawAnnotationStats, baselines);
 		}
+
+		gamesByMonth = countGamesByMonth(await loadGamePlayerCounts(personId, db));
 
 		// Fetch games for game history section
 		const uidPlaceholders = personUids.map(() => '?').join(', ');
@@ -218,6 +223,8 @@ export async function PersonDetail({params, request}: RequestInfo)
 			</div>
 
 			<YearlyStatsTable stats={stats} />
+
+			<GamesOverTimeChart personName={personName!} months={gamesByMonth} />
 
 			{/* Annotation Statistics Section */}
 			{annotationProfile && <PersonAnnotationStats profile={annotationProfile} personId={personId} />}
