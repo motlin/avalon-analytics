@@ -1,31 +1,36 @@
 packages:
-    - '.'
+  - "."
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
 catalog:
-    vite-plus: 1.1.0
-    vite: npm:@voidzero-dev/vite-plus-core@1.1.0
-    vitest: 5.0.3
-    '@vitest/browser-playwright': 5.0.3
+  vite: npm:@voidzero-dev/vite-plus-core@1.1.0
+  vitest: 5.0.3
+  vite-plus: 1.1.0
+  "@vitest/browser-playwright": 5.0.3
 overrides:
-    '@typescript-eslint/utils': '^8.57.0'
-    # rwsdk accepts plugin-react 5.1 or 6.0, and only 6.0 supports Vite 8.
-    'rwsdk>@vitejs/plugin-react': '~6.0.5'
-    vite@*: 'catalog:'
-    vitest@*: 'catalog:'
+  "@typescript-eslint/utils": "^8.57.0"
+  # rwsdk accepts plugin-react 5.1 or 6.0, and only 6.0 supports Vite 8.
+  "rwsdk>@vitejs/plugin-react": "~6.0.5"
+  vite: "catalog:"
+  vitest: "catalog:"
+  # Older postcss reads arbitrary .map files from an attacker-controlled sourceMappingURL (GHSA-6g55-p6wh-862q).
+  postcss: ">=8.5.23"
 peerDependencyRules:
-    allowedVersions:
-        # tsconfck is unmaintained and only declares TypeScript 5; rwsdk pulls it in through vite-tsconfig-paths.
-        'tsconfck>typescript': '6'
-        vite: '*'
-        vitest: '*'
-    allowAny:
-        - vite
-        - vitest
+  allowAny:
+    - vite
+    - vitest
+  allowedVersions:
+    # tsconfck is unmaintained and only declares TypeScript 5; rwsdk pulls it in through vite-tsconfig-paths.
+    "tsconfck>typescript": "6"
+    vite: "*"
+    vitest: "*"
 allowBuilds:
-    '@firebase/util': false
-    '@prisma/client': true
-    '@prisma/engines': true
-    'esbuild': true
-    'prisma': true
-    'protobufjs': false
-    'sharp': true
-    'workerd': true
+  "@firebase/util": false
+  "@prisma/client": true
+  "@prisma/engines": true
+  esbuild: true
+  prisma: true
+  protobufjs: false
+  sharp: true
+  workerd: true
