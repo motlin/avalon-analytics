@@ -8,9 +8,9 @@
  */
 
 import * as fs from 'node:fs';
-import * as path from 'node:path';
 import type {Game} from '../app/models/game';
 import {annotateGame, getGameStats} from '../app/models/gameAnnotator';
+import {LOGS_DIR, listGameLogFiles} from './game-log-files';
 
 interface PredicateStats
 {
@@ -22,16 +22,13 @@ interface PredicateStats
 function analyzeGames(logsDir: string): Map<string, PredicateStats>
 {
 	const predicateStats = new Map<string, PredicateStats>();
-	const files = fs.readdirSync(logsDir);
+	const files = listGameLogFiles(logsDir);
 
 	let processedCount = 0;
 	let errorCount = 0;
 
-	for (const file of files)
+	for (const {filePath} of files)
 	{
-		if (file.startsWith('.')) continue;
-
-		const filePath = path.join(logsDir, file);
 		try
 		{
 			const content = fs.readFileSync(filePath, 'utf-8');
@@ -92,7 +89,7 @@ function analyzeGames(logsDir: string): Map<string, PredicateStats>
 			errorCount++;
 			if (errorCount <= 5)
 			{
-				console.error(`Error processing ${file}:`, error);
+				console.error(`Error processing ${filePath}:`, error);
 			}
 		}
 	}
@@ -103,7 +100,7 @@ function analyzeGames(logsDir: string): Map<string, PredicateStats>
 
 function main()
 {
-	const logsDir = process.argv[2] || '/Users/craig/projects/avalonlogs/logs';
+	const logsDir = process.argv[2] || LOGS_DIR;
 
 	if (!fs.existsSync(logsDir))
 	{
