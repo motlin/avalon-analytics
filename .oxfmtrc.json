@@ -15,6 +15,7 @@
 	"htmlWhitespaceSensitivity": "css",
 	"endOfLine": "lf",
 	"experimentalOperatorPosition": "end",
+	"ignorePatterns": ["package.json"],
 	"overrides": [
 		{
 			"files": [
