@@ -20,7 +20,8 @@ export default defineConfig(
 			redwood(),
 			tailwindcss(),
 		],
-		envPrefix: 'FIREBASE_',
+		// rwsdk reads import.meta.env.VITE_IS_DEV_SERVER, so VITE_ has to stay exposed alongside FIREBASE_.
+		envPrefix: ['FIREBASE_', 'VITE_'],
 		run:
 		{
 			tasks:
