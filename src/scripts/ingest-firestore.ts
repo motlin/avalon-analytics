@@ -12,13 +12,15 @@
  *   --batch-size N  Number of games per SQL batch (default: 1000)
  *
  * This script fetches games from every server's Firestore project that
- * aren't yet in D1 and inserts them via wrangler d1 execute.
+ * aren't yet in D1 and inserts them via wrangler d1 execute. Agent test games
+ * are skipped.
  */
 
 import {execSync} from 'child_process';
 import * as fs from 'fs';
 import {z} from 'zod';
 import type {GameServerId} from '../app/models/gameServer';
+import {isAgentTestGame} from './agent-test-games';
 import {buildInsertSQL} from './game-sql';
 
 const DATABASE_NAME = 'avalon-analytics-juicy-tyrannosaurus';
@@ -326,24 +328,31 @@ async function main()
 		server: GameServerId;
 		game: Record<string, unknown>;
 	}> = [];
+	let skippedTestGames = 0;
 	for (const server of SERVERS)
 	{
 		const firestoreGames = await fetchGamesFromFirestore(server, args.limit);
 		for (const game of firestoreGames)
 		{
-			if (!existingIds.has(game.id as string))
+			if (existingIds.has(game.id as string))
 			{
-				newGames.push(
-					{
-						server,
-						game,
-					},
-				);
+				continue;
 			}
+			if (isAgentTestGame(game))
+			{
+				skippedTestGames++;
+				continue;
+			}
+			newGames.push(
+				{
+					server,
+					game,
+				},
+			);
 		}
 	}
 
-	console.log(`Found ${newGames.length} new games to ingest`);
+	console.log(`Found ${newGames.length} new games to ingest (${skippedTestGames} agent test games skipped)`);
 
 	if (newGames.length === 0)
 	{
