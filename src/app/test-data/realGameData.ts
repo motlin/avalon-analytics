@@ -1,48 +1,28 @@
 import gameData from './game-2025-07-16T19:54:25.962Z_VGZ.json';
 import sampleGameData from '../../tests/fixtures/game-log-sample.json';
-import type {Game} from '../models/game';
+import {GameSchema, type Game} from '../models/game';
 
-// Convert JSON timestamps to Date objects for the Game type
-function parseTimestamp(ts: {
-	value?:
-	{
-		_seconds: number;
-		_nanoseconds: number;
-	};
-	_seconds?: number;
-	_nanoseconds?: number;
-}): Date
+// Validate a raw game log and keep only the fields the stories and tests use
+function toGame(id: string, rawGame: object): Game
 {
-	if (ts?.value)
-	{
-		return new Date(ts.value._seconds * 1000 + ts.value._nanoseconds / 1000000);
-	}
-	if (ts?._seconds !== undefined && ts?._nanoseconds !== undefined)
-	{
-		return new Date(ts._seconds * 1000 + ts._nanoseconds / 1000000);
-	}
-	return new Date();
+	const {players, missions, outcome, options, timeCreated, timeFinished} = GameSchema.parse(
+		{
+			...rawGame,
+			id,
+		},
+	);
+	return {
+		id,
+		players,
+		missions,
+		outcome,
+		options,
+		timeCreated,
+		timeFinished,
+	};
 }
 
-export const realGame: Game =
-{
-	id: 'game-2025-07-16T19:54:25.962Z_VGZ',
-	players: gameData.players,
-	missions: gameData.missions as Game['missions'],
-	outcome: gameData.outcome as unknown as Game['outcome'],
-	options: gameData.options,
-	timeCreated: parseTimestamp(gameData.timeCreated),
-	timeFinished: parseTimestamp(gameData.timeFinished),
-};
+export const realGame: Game = toGame('game-2025-07-16T19:54:25.962Z_VGZ', gameData);
 
 // 6-player sample game from game-log-sample.json
-export const sampleGame: Game =
-{
-	id: 'sample-game-6-players',
-	players: sampleGameData.players,
-	missions: sampleGameData.missions as Game['missions'],
-	outcome: sampleGameData.outcome as unknown as Game['outcome'],
-	options: sampleGameData.options,
-	timeCreated: parseTimestamp(sampleGameData.timeCreated),
-	timeFinished: parseTimestamp(sampleGameData.timeFinished),
-};
+export const sampleGame: Game = toGame('sample-game-6-players', sampleGameData);

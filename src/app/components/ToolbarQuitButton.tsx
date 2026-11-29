@@ -29,7 +29,10 @@ const ToolbarQuitButton: React.FC<ToolbarQuitButtonProps> = ({avalon}) =>
 
 		if (avalon.isGameInProgress)
 		{
-			avalon.cancelGame().finally(() => setQuitting(false));
+			void avalon.cancelGame().finally(() =>
+			{
+				setQuitting(false);
+			});
 		}
 		else
 		{
@@ -41,7 +44,10 @@ const ToolbarQuitButton: React.FC<ToolbarQuitButtonProps> = ({avalon}) =>
 		<>
 			<button
 				className={`${styles.quitButton} ${quitting ? styles.loading : ''}`}
-				onClick={() => setDialog(true)}
+				onClick={() =>
+				{
+					setDialog(true);
+				}}
 				disabled={quitting}
 			>
 				<span className={styles.icon}>
@@ -51,8 +57,22 @@ const ToolbarQuitButton: React.FC<ToolbarQuitButtonProps> = ({avalon}) =>
 			</button>
 
 			{dialog && (
-				<div className={styles.overlay} onClick={() => setDialog(false)}>
-					<div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+				<div
+					className={styles.overlay}
+					role="presentation"
+					onClick={() =>
+					{
+						setDialog(false);
+					}}
+				>
+					<div
+						className={styles.dialog}
+						role="presentation"
+						onClick={(e) =>
+						{
+							e.stopPropagation();
+						}}
+					>
 						<div className={styles.card}>
 							<div className={styles.title}>
 								<h3>{actionDescription}?</h3>
@@ -66,7 +86,13 @@ const ToolbarQuitButton: React.FC<ToolbarQuitButtonProps> = ({avalon}) =>
 								<button onClick={quitButtonClicked} className={styles.primaryButton}>
 									{actionDescription}
 								</button>
-								<button onClick={() => setDialog(false)} className={styles.secondaryButton}>
+								<button
+									onClick={() =>
+									{
+										setDialog(false);
+									}}
+									className={styles.secondaryButton}
+								>
 									Nevermind
 								</button>
 							</div>

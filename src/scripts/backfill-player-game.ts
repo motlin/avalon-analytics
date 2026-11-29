@@ -55,22 +55,26 @@ function escapeSQL(str: string): string
 	return str.replace(/'/g, "''");
 }
 
+const GamePlayersSchema = z.object(
+	{
+		players: z
+			.array(
+				z.object(
+					{
+						uid: z.unknown(),
+					},
+				),
+			)
+			.optional(),
+	},
+);
+
 function extractPlayerUids(gameJson: string): string[]
 {
 	try
 	{
-		const game = JSON.parse(gameJson) as
-		{
-			players?: Array<
-			{
-				uid?: string;
-			}>;
-		};
-		if (!Array.isArray(game.players))
-		{
-			return [];
-		}
-		return game.players.map((p) => p.uid).filter((uid): uid is string => typeof uid === 'string');
+		const game = GamePlayersSchema.parse(JSON.parse(gameJson));
+		return (game.players ?? []).map((player) => player.uid).filter((uid) => typeof uid === 'string');
 	}
 	catch
 	{
@@ -192,7 +196,7 @@ function executeSQLBatch(statements: string[], dryRun: boolean, local: boolean):
 	fs.unlinkSync(tempFile);
 }
 
-async function main(): Promise<void>
+function main(): void
 {
 	const args = parseArgs();
 	const target = args.local ? 'local' : 'remote';
@@ -238,8 +242,12 @@ async function main(): Promise<void>
 	console.log(`\n✅ Backfill complete: ${totalStatements} PlayerGame records${args.dryRun ? ' (dry run)' : ''}`);
 }
 
-main().catch((error) =>
+try
+{
+	main();
+}
+catch (error)
 {
 	console.error('Error:', error);
 	process.exit(1);
-});
+}

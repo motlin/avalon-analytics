@@ -38,7 +38,7 @@ export function Breadcrumb({items}: BreadcrumbProps)
 				>
 					{items.map((item, index) => (
 						<li
-							key={index}
+							key={`${item.href ?? ''}|${item.label}`}
 							style={
 							{
 								display: 'flex',

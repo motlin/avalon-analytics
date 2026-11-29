@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import GamePlayerList from './GamePlayerList';
+import type {AvalonApi} from './types';
 
 const meta: Meta<typeof GamePlayerList> =
 {
@@ -73,14 +74,44 @@ function Game() {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const createMockAvalon = (overrides: any = {}) =>
+type MockGame = AvalonApi['game'];
+type MockProposal = Pick<NonNullable<MockGame['currentProposal']>, 'team' | 'votes'>;
+
+interface MockOverrides
+{
+	game?: Omit<Partial<MockGame>, 'players' | 'currentProposal' | 'lastProposal'> &
+	{
+		players?: string[];
+		currentProposal?: MockProposal;
+		lastProposal?: MockProposal | null;
+	};
+	user?: AvalonApi['user'];
+	lobby?: Pick<AvalonApi['lobby'], 'role'>;
+}
+
+// The components only read `team` and `votes` from proposals; fill in the rest so the mock is a complete Proposal.
+const toProposal = (proposal: MockProposal, proposer: string): NonNullable<MockGame['currentProposal']> => (
+{
+	...proposal,
+	proposer,
+	state: 'PENDING',
+});
+
+const toPlayers = (names: string[]): MockGame['players'] =>
+	names.map((name) => (
+	{
+		uid: name,
+		name,
+	}));
+
+const createMockAvalon = (overrides: MockOverrides = {}): AvalonApi =>
 {
 	const baseGame =
 	{
 		id: 'mock-game-id',
 		timeCreated: new Date('2025-01-01T00:00:00Z'),
 		missions: [],
-		players: ['CRAIGM', 'ZEHUA', 'VINAY', 'LUKEE', 'KEN'],
+		players: toPlayers(['CRAIGM', 'ZEHUA', 'VINAY', 'LUKEE', 'KEN']),
 		phase: 'TEAM_PROPOSAL',
 		currentProposer: 'CRAIGM',
 		currentProposalIdx: 0,
@@ -97,13 +128,23 @@ const createMockAvalon = (overrides: any = {}) =>
 		hammer: 'KEN',
 	};
 
+	const {players, currentProposal, lastProposal, ...gameOverrides} = overrides.game ?? {};
+	const mergedGame =
+	{
+		...baseGame,
+		...gameOverrides,
+	};
+	const game: MockGame =
+	{
+		...mergedGame,
+		players: players ? toPlayers(players) : baseGame.players,
+		currentProposal: toProposal(currentProposal ?? baseGame.currentProposal, mergedGame.currentProposer),
+		lastProposal: lastProposal ? toProposal(lastProposal, mergedGame.currentProposer) : null,
+	};
+
 	return {
-		game:
-		{
-			...baseGame,
-			...overrides.game,
-		},
-		user:
+		game,
+		user: overrides.user ??
 		{
 			name: 'CRAIGM',
 		},
@@ -113,12 +154,19 @@ const createMockAvalon = (overrides: any = {}) =>
 			{
 				assassin: false,
 			},
+			...overrides.lobby,
+			game:
+			{
+				id: baseGame.id,
+				timeCreated: baseGame.timeCreated,
+				missions: [],
+				players: [],
+			},
 		},
 		config:
 		{
 			roleMap: {},
 		},
-		...overrides,
 	};
 };
 

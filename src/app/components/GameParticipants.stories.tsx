@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import GameParticipants from './GameParticipants';
+import type {AvalonApi} from './types';
 
 const meta: Meta<typeof GameParticipants> =
 {
@@ -61,7 +62,37 @@ function Game() {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const createMockAvalon = (overrides: any = {}) =>
+type MockGame = AvalonApi['game'];
+type MockProposal = Pick<NonNullable<MockGame['currentProposal']>, 'team' | 'votes'>;
+
+interface MockOverrides
+{
+	game?: Omit<Partial<MockGame>, 'players' | 'currentProposal' | 'lastProposal'> &
+	{
+		players?: string[];
+		currentProposal?: MockProposal;
+		lastProposal?: MockProposal | null;
+	};
+	user?: AvalonApi['user'];
+	lobby?: Pick<AvalonApi['lobby'], 'role'>;
+}
+
+// The components only read `team` and `votes` from proposals; fill in the rest so the mock is a complete Proposal.
+const toProposal = (proposal: MockProposal, proposer: string): NonNullable<MockGame['currentProposal']> => (
+{
+	...proposal,
+	proposer,
+	state: 'PENDING',
+});
+
+const toPlayers = (names: string[]): MockGame['players'] =>
+	names.map((name) => (
+	{
+		uid: name,
+		name,
+	}));
+
+const createMockAvalon = (overrides: MockOverrides = {}): AvalonApi =>
 {
 	const baseGame =
 	{
@@ -124,12 +155,22 @@ const createMockAvalon = (overrides: any = {}) =>
 		roles: ['MERLIN', 'PERCIVAL', 'LOYAL FOLLOWER', 'MORGANA', 'EVIL MINION'],
 	};
 
+	const {players, currentProposal, lastProposal, ...gameOverrides} = overrides.game ?? {};
+	const mergedGame =
+	{
+		...baseGame,
+		...gameOverrides,
+	};
+	const game: MockGame =
+	{
+		...mergedGame,
+		players: players ? toPlayers(players) : baseGame.players,
+		currentProposal: toProposal(currentProposal ?? baseGame.currentProposal, mergedGame.currentProposer),
+		lastProposal: lastProposal ? toProposal(lastProposal, mergedGame.currentProposer) : null,
+	};
+
 	return {
-		game:
-		{
-			...baseGame,
-			...overrides.game,
-		},
+		game,
 		user:
 		{
 			name: 'ALICE',
@@ -149,15 +190,8 @@ const createMockAvalon = (overrides: any = {}) =>
 				phase: 'TEAM_PROPOSAL',
 				currentProposer: 'ALICE',
 				currentProposalIdx: 0,
-				currentMission:
-				{
-					teamSize: 3,
-				},
-				currentProposal:
-				{
-					team: ['ALICE', 'BOB', 'CHARLIE'],
-					votes: ['ALICE', 'BOB'],
-				},
+				currentMission: baseGame.currentMission,
+				currentProposal: baseGame.currentProposal,
 				lastProposal: null,
 				hammer: 'EVE',
 				roles: ['MERLIN', 'PERCIVAL', 'LOYAL FOLLOWER', 'MORGANA', 'EVIL MINION'],
@@ -170,37 +204,36 @@ const createMockAvalon = (overrides: any = {}) =>
 				MERLIN:
 				{
 					name: 'MERLIN',
-					team: 'good' as const,
+					team: 'good',
 					description: 'Merlin sees all evil people (except for Mordred), but can also be assassinated.',
 				},
 				PERCIVAL:
 				{
 					name: 'PERCIVAL',
-					team: 'good' as const,
+					team: 'good',
 					description: 'Percival can see Merlin and Morgana but does not know which one is which.',
 				},
 				'LOYAL FOLLOWER':
 				{
 					name: 'LOYAL FOLLOWER',
-					team: 'good' as const,
+					team: 'good',
 					description: 'Loyal Follower is a genuinely good person.',
 				},
 				MORGANA:
 				{
 					name: 'MORGANA',
-					team: 'evil' as const,
+					team: 'evil',
 					description:
 						'Morgana appears indistinguishable from Merlin to Percival. She sees other evil people (except Oberon)',
 				},
 				'EVIL MINION':
 				{
 					name: 'EVIL MINION',
-					team: 'evil' as const,
+					team: 'evil',
 					description: 'Evil Minion is pretty evil. He can see other evil people (except Oberon)',
 				},
 			},
 		},
-		...overrides,
 	};
 };
 
@@ -209,7 +242,10 @@ export const Default: Story =
 	args:
 	{
 		avalon: createMockAvalon(),
-		onSelectedPlayers: (players: string[]) => console.log('Selected players:', players),
+		onSelectedPlayers: (players: string[]) =>
+		{
+			console.log('Selected players:', players);
+		},
 	},
 	parameters:
 	{
@@ -254,7 +290,10 @@ export const DuringMission: Story =
 				},
 			},
 		),
-		onSelectedPlayers: (players: string[]) => console.log('Selected players:', players),
+		onSelectedPlayers: (players: string[]) =>
+		{
+			console.log('Selected players:', players);
+		},
 	},
 	parameters:
 	{
@@ -299,7 +338,10 @@ export const HammerTime: Story =
 				},
 			},
 		),
-		onSelectedPlayers: (players: string[]) => console.log('Selected players:', players),
+		onSelectedPlayers: (players: string[]) =>
+		{
+			console.log('Selected players:', players);
+		},
 	},
 	parameters:
 	{

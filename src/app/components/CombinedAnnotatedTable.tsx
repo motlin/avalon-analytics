@@ -102,7 +102,6 @@ export function CombinedAnnotatedTable({game, uidToPersonMap}: CombinedAnnotated
 										const proposalCells = validProposals.map((annotatedProposal) =>
 										{
 											const proposal = annotatedProposal.proposal;
-											const proposalIndex = annotatedProposal.proposalNumber - 1;
 											const isProposer = proposal.proposer === player.name;
 											const isOnTeam = proposal.team.includes(player.name);
 											const votedYes = proposal.votes.includes(player.name);
@@ -112,12 +111,12 @@ export function CombinedAnnotatedTable({game, uidToPersonMap}: CombinedAnnotated
 											const playerRow = annotatedProposal.playerRows.find(
 												(r) => r.playerName === player.name,
 											);
-											const voteAnnotations = playerRow?.voteAnnotations || [];
+											const voteAnnotations = playerRow?.voteAnnotations ?? [];
 											const proposalAnnotations = isProposer ? annotatedProposal.annotations : [];
 
 											return (
 												<td
-													key={`${player.name}_m${missionIndex}_p${proposalIndex}`}
+													key={`${player.name}_m${annotatedMission.missionNumber}_p${annotatedProposal.proposalNumber}`}
 													className={styles.proposalCell}
 												>
 													<CellContent
@@ -134,7 +133,7 @@ export function CombinedAnnotatedTable({game, uidToPersonMap}: CombinedAnnotated
 
 										const missionVoteCell = (
 											<td
-												key={`${player.name}_mission${missionIndex}`}
+												key={`${player.name}_mission${annotatedMission.missionNumber}`}
 												className={styles.missionResult}
 											>
 												{mission.team.includes(player.name) && missionVotes && (
@@ -148,7 +147,7 @@ export function CombinedAnnotatedTable({game, uidToPersonMap}: CombinedAnnotated
 											</td>
 										);
 
-										return [...proposalCells, missionVoteCell];
+										return proposalCells.concat(missionVoteCell);
 									})}
 								</tr>
 							);
@@ -158,6 +157,19 @@ export function CombinedAnnotatedTable({game, uidToPersonMap}: CombinedAnnotated
 			</div>
 		</div>
 	);
+}
+
+type AnnotationDotStyle = React.CSSProperties &
+{
+	'--annotation-dot-color': string;
+};
+
+function annotationDotStyle(dotColor: string | undefined): AnnotationDotStyle | undefined
+{
+	if (!dotColor) return undefined;
+	return {
+		'--annotation-dot-color': dotColor,
+	};
 }
 
 interface CellContentProps
@@ -182,21 +194,14 @@ function CellContent({
 	const allAnnotations = [...proposalAnnotations, ...voteAnnotations];
 	const visibleAnnotations = allAnnotations
 		.filter((a) => !a.hidden)
-		.sort((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]);
+		.toSorted((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]);
 	const hasVisibleAnnotations = visibleAnnotations.length > 0;
 	const dotColor = hasVisibleAnnotations ? RARITY_CSS_COLORS[visibleAnnotations[0].rarity] : undefined;
 
 	return (
 		<span
 			className={hasVisibleAnnotations ? `${styles.tooltipWrapper} ${styles.hasAnnotation}` : undefined}
-			style={
-				dotColor
-					? (
-						{
-							'--annotation-dot-color': dotColor,
-						} as React.CSSProperties)
-					: undefined
-			}
+			style={annotationDotStyle(dotColor)}
 		>
 			<span className="fa-layers fa-fw">
 				{isProposer && (
@@ -217,8 +222,11 @@ function CellContent({
 			</span>
 			{hasVisibleAnnotations && (
 				<span className={styles.tooltip}>
-					{visibleAnnotations.map((annotation, index) => (
-						<span key={index} className={styles.tooltipLine}>
+					{visibleAnnotations.map((annotation) => (
+						<span
+							key={`${annotation.type}:${annotation.predicateName}:${annotation.commentary}`}
+							className={styles.tooltipLine}
+						>
 							{stripPlayerPrefix(annotation.commentary, annotation.playerName)}{' '}
 							<span
 								className={styles.tooltipPredicateName}
@@ -249,21 +257,14 @@ function MissionVoteIcon({votedSuccess, annotations}: MissionVoteIconProps)
 
 	const visibleAnnotations = annotations
 		.filter((a) => !a.hidden)
-		.sort((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]);
+		.toSorted((a, b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]);
 	const hasVisibleAnnotations = visibleAnnotations.length > 0;
 	const dotColor = hasVisibleAnnotations ? RARITY_CSS_COLORS[visibleAnnotations[0].rarity] : undefined;
 
 	return (
 		<span
 			className={hasVisibleAnnotations ? `${styles.tooltipWrapper} ${styles.hasAnnotation}` : undefined}
-			style={
-				dotColor
-					? (
-						{
-							'--annotation-dot-color': dotColor,
-						} as React.CSSProperties)
-					: undefined
-			}
+			style={annotationDotStyle(dotColor)}
 		>
 			<span className="fa-layers fa-fw">
 				<FontAwesomeIcon
@@ -274,8 +275,11 @@ function MissionVoteIcon({votedSuccess, annotations}: MissionVoteIconProps)
 			</span>
 			{hasVisibleAnnotations && (
 				<span className={styles.tooltip}>
-					{visibleAnnotations.map((annotation, index) => (
-						<span key={index} className={styles.tooltipLine}>
+					{visibleAnnotations.map((annotation) => (
+						<span
+							key={`${annotation.type}:${annotation.predicateName}:${annotation.commentary}`}
+							className={styles.tooltipLine}
+						>
 							{stripPlayerPrefix(annotation.commentary, annotation.playerName)}{' '}
 							<span
 								className={styles.tooltipPredicateName}

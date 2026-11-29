@@ -24,28 +24,29 @@ import styles from './PersonDetail.module.css';
 
 const GAMES_PER_PAGE = 20;
 
-/**
- * Person detail page that displays aggregated statistics for a person across all their linked UIDs.
- * Route: /person/:personId
- *
- * Query parameters:
- * - page: Page number for game history (default: 1)
- */
-export async function PersonDetail({params, request}: RequestInfo)
+type PersonDetailData =
+	|
+	  {
+			kind: 'error';
+			message: string;
+	  }
+	|
+	  {
+			kind: 'personNotFound';
+	  }
+	|
+	  {
+			kind: 'loaded';
+			personName: string;
+			personUids: string[];
+			stats: PersonStatistics | null;
+			annotationProfile: PersonAnnotationProfile | null;
+			gamesByMonth: MonthlyGameCounts[];
+			games: Game[];
+	  };
+
+async function loadPersonDetail(personId: string): Promise<PersonDetailData>
 {
-	const personId = params.personId;
-	const url = new URL(request.url);
-	const pageParam = url.searchParams.get('page');
-	const currentPage = Math.max(1, parseInt(pageParam || '1', 10) || 1);
-
-	let games: Game[] = [];
-	let error: string | null = null;
-	let personName: string | null = null;
-	let personUids: string[] = [];
-	let stats: PersonStatistics | null = null;
-	let annotationProfile: PersonAnnotationProfile | null = null;
-	let gamesByMonth: MonthlyGameCounts[] = [];
-
 	try
 	{
 		await setupDb(env);
@@ -59,34 +60,15 @@ export async function PersonDetail({params, request}: RequestInfo)
 
 		if (!person)
 		{
-			return (
-				<div className={styles.notFoundContainer}>
-					<Breadcrumb
-						items={[
-							{
-								label: 'Home',
-								href: '/',
-							},
-							{
-								label: 'Players',
-								href: '/players',
-							},
-							{
-								label: 'Not Found',
-							},
-						]}
-					/>
-					<h1>Person Not Found</h1>
-					<p>No person found with ID: {personId}</p>
-				</div>
-			);
+			return {
+				kind: 'personNotFound',
+			};
 		}
 
-		personName = person.name;
-		personUids = person.uids;
+		const personUids = person.uids;
 
 		// Load pre-computed stats from database
-		stats = await loadPersonStatsFromDb(personId);
+		const stats = await loadPersonStatsFromDb(personId);
 
 		// Load annotation stats and compute profile
 		const [rawAnnotationStats, baselines] = await Promise.all([
@@ -94,12 +76,10 @@ export async function PersonDetail({params, request}: RequestInfo)
 			loadGlobalAnnotationBaselines(db),
 		]);
 
-		if (rawAnnotationStats.length > 0)
-		{
-			annotationProfile = computePersonAnnotationProfile(rawAnnotationStats, baselines);
-		}
+		const annotationProfile =
+			rawAnnotationStats.length > 0 ? computePersonAnnotationProfile(rawAnnotationStats, baselines) : null;
 
-		gamesByMonth = countGamesByMonth(await loadGamePlayerCounts(personId, db));
+		const gamesByMonth = countGamesByMonth(await loadGamePlayerCounts(personId, db));
 
 		// Fetch games for game history section
 		const uidPlaceholders = personUids.map(() => '?').join(', ');
@@ -117,9 +97,11 @@ export async function PersonDetail({params, request}: RequestInfo)
 			...personUids,
 		);
 
+		const games: Game[] = [];
 		for (const rawGame of rawGames)
 		{
-			const gameData = typeof rawGame.gameJson === 'string' ? JSON.parse(rawGame.gameJson) : rawGame.gameJson;
+			const gameData: unknown =
+				typeof rawGame.gameJson === 'string' ? JSON.parse(rawGame.gameJson) : rawGame.gameJson;
 			const parsed = GameSchema.safeParse(gameData);
 			if (parsed.success)
 			{
@@ -128,16 +110,79 @@ export async function PersonDetail({params, request}: RequestInfo)
 		}
 
 		games.sort((a, b) => b.timeCreated.getTime() - a.timeCreated.getTime());
+
+		return {
+			kind: 'loaded',
+			personName: person.name,
+			personUids,
+			stats,
+			annotationProfile,
+			gamesByMonth,
+			games,
+		};
 	}
 	catch (err)
 	{
-		error = err instanceof Error ? err.message : 'Failed to load games for person';
+		return {
+			kind: 'error',
+			message: err instanceof Error ? err.message : 'Failed to load games for person',
+		};
+	}
+}
+
+/**
+ * Person detail page that displays aggregated statistics for a person across all their linked UIDs.
+ * Route: /person/:personId
+ *
+ * Query parameters:
+ * - page: Page number for game history (default: 1)
+ */
+export async function PersonDetail({
+	params,
+	request,
+}: RequestInfo<
+{
+	personId: string;
+}>)
+{
+	const personId = params.personId;
+	const url = new URL(request.url);
+	const pageParam = url.searchParams.get('page');
+	const currentPage = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
+
+	const data = await loadPersonDetail(personId);
+
+	if (data.kind === 'personNotFound')
+	{
+		return (
+			<div className={styles.notFoundContainer}>
+				<Breadcrumb
+					items={[
+						{
+							label: 'Home',
+							href: '/',
+						},
+						{
+							label: 'Players',
+							href: '/players',
+						},
+						{
+							label: 'Not Found',
+						},
+					]}
+				/>
+				<h1>Person Not Found</h1>
+				<p>No person found with ID: {personId}</p>
+			</div>
+		);
 	}
 
-	if (error)
+	if (data.kind === 'error')
 	{
-		return <div>Error: {error}</div>;
+		return <div>Error: {data.message}</div>;
 	}
+
+	const {personName, personUids, stats, annotationProfile, gamesByMonth, games} = data;
 
 	if (!stats || games.length === 0)
 	{
@@ -165,7 +210,7 @@ export async function PersonDetail({params, request}: RequestInfo)
 	}
 
 	// Override the person name with the known person name
-	stats.personName = personName!;
+	stats.personName = personName;
 
 	return (
 		<div className={styles.pageContainer}>
@@ -180,7 +225,7 @@ export async function PersonDetail({params, request}: RequestInfo)
 						href: '/players',
 					},
 					{
-						label: personName!,
+						label: personName,
 					},
 				]}
 			/>
@@ -189,7 +234,7 @@ export async function PersonDetail({params, request}: RequestInfo)
 			<div className={styles.headerSection}>
 				<h1 className={styles.pageTitle}>Player Statistics: {personName}</h1>
 				<p className={styles.linkedAccounts}>
-					{personUids.length} linked account{personUids.length !== 1 ? 's' : ''}
+					{personUids.length} linked account{personUids.length === 1 ? '' : 's'}
 				</p>
 			</div>
 
@@ -224,7 +269,7 @@ export async function PersonDetail({params, request}: RequestInfo)
 
 			<YearlyStatsTable stats={stats} />
 
-			<GamesOverTimeChart personName={personName!} months={gamesByMonth} />
+			<GamesOverTimeChart personName={personName} months={gamesByMonth} />
 
 			{/* Annotation Statistics Section */}
 			{annotationProfile && <PersonAnnotationStats profile={annotationProfile} personId={personId} />}
@@ -274,9 +319,9 @@ function GameHistorySection({games, playerUids, personId, currentPage, gamesPerP
 				const playerRole = game.outcome?.roles?.find(
 					(r: {name: string; role: string}) => r.name === playerInGame?.name,
 				);
-				const normalizedRole = playerRole?.role?.toUpperCase();
+				const normalizedRole = playerRole?.role.toUpperCase();
 				const isEvil =
-					normalizedRole &&
+					normalizedRole !== undefined &&
 					['MORDRED', 'MORGANA', 'ASSASSIN', 'EVIL MINION', 'MINION OF MORDRED', 'OBERON'].includes(
 						normalizedRole,
 					);
@@ -290,6 +335,7 @@ function GameHistorySection({games, playerUids, personId, currentPage, gamesPerP
 				{
 					if (!game.outcome) return null;
 
+					// oxlint-disable-next-line typescript/prefer-nullish-coalescing -- an empty reason must fall through to the message
 					const outcomeReason = game.outcome.reason || game.outcome.message;
 					const reasons:
 					{

@@ -312,7 +312,7 @@ describe('zScoreToPercentile', () =>
 
 		for (let i = 1; i < percentiles.length; i++)
 		{
-			expect(percentiles[i]).toBeGreaterThan(percentiles[i - 1]!);
+			expect(percentiles[i]).toBeGreaterThan(percentiles[i - 1]);
 		}
 	});
 });

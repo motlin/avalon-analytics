@@ -212,7 +212,7 @@ function createGoodOnlyStatistic(params: GoodOnlyStatisticParams)
 						populationFires: Math.round(params.goodRate * params.goodSample),
 						populationOpportunities: params.goodSample,
 						populationRate: params.goodRate,
-						deviation: params.playerGoodRate !== null ? params.playerGoodRate - params.goodRate : null,
+						deviation: params.playerGoodRate === null ? null : params.playerGoodRate - params.goodRate,
 					},
 				]
 			: [],

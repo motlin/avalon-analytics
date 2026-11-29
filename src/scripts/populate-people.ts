@@ -23,16 +23,34 @@ import {requireEnv} from './env';
 const DATABASE_NAME = 'avalon-analytics-juicy-tyrannosaurus';
 const CONFIG_PATH = requireEnv('AVALON_PEOPLE_CONFIG', 'path to the avalon-log-scraper config.json5');
 
-interface PersonConfig
-{
-	fullName: string;
-	uuids: string[];
-	dateRanges?: Array<
+const PersonConfigSchema = z.object(
 	{
-		startDate?: string;
-		endDate?: string;
-	}>;
-}
+		fullName: z.string(),
+		uuids: z.array(z.string()),
+		dateRanges: z
+			.array(
+				z.object(
+					{
+						startDate: z.string().optional(),
+						endDate: z.string().optional(),
+					},
+				),
+			)
+			.optional(),
+	},
+);
+
+type PersonConfig = z.infer<typeof PersonConfigSchema>;
+
+const ConfigSchema = z.object(
+	{
+		people: z.object(
+			{
+				people: z.array(PersonConfigSchema),
+			},
+		),
+	},
+);
 
 interface Args
 {
@@ -48,14 +66,7 @@ function loadPeopleFromConfig(): PersonConfig[]
 	}
 
 	const content = fs.readFileSync(CONFIG_PATH, 'utf-8');
-	const config = JSON5.parse(content);
-
-	if (!config.people?.people || !Array.isArray(config.people.people))
-	{
-		throw new Error('Invalid config: expected people.people array');
-	}
-
-	return config.people.people as PersonConfig[];
+	return ConfigSchema.parse(JSON5.parse(content)).people.people;
 }
 
 function parseArgs(): Args
@@ -87,7 +98,7 @@ function escapeSQL(str: string): string
 	return str.replace(/'/g, "''");
 }
 
-function executeQuery<T>(sql: string, local: boolean): T[]
+function executeQuery<T>(sql: string, local: boolean, rowSchema: z.ZodType<T>): T[]
 {
 	const locationFlag = local ? '--local' : '--remote';
 	const escapedSql = sql.replace(/"/g, '\\"');
@@ -108,13 +119,13 @@ function executeQuery<T>(sql: string, local: boolean): T[]
 	const ResultSchema = z.array(
 		z.object(
 			{
-				results: z.array(z.unknown()),
+				results: z.array(rowSchema),
 			},
 		),
 	);
 
 	const parsed = ResultSchema.parse(JSON.parse(jsonMatch[0]));
-	return parsed.flatMap((r) => r.results) as T[];
+	return parsed.flatMap((result) => result.results);
 }
 
 function executeSQLBatch(statements: string[], dryRun: boolean, local: boolean): void
@@ -141,19 +152,23 @@ function executeSQLBatch(statements: string[], dryRun: boolean, local: boolean):
 	fs.unlinkSync(tempFile);
 }
 
-interface ExistingPerson
-{
-	id: string;
-	name: string;
-}
+const ExistingPersonSchema = z.object(
+	{
+		id: z.string(),
+		name: z.string(),
+	},
+);
 
-interface ExistingPersonUid
-{
-	uid: string;
-	personId: string;
-}
+type ExistingPerson = z.infer<typeof ExistingPersonSchema>;
 
-async function main()
+const ExistingPersonUidSchema = z.object(
+	{
+		uid: z.string(),
+		personId: z.string(),
+	},
+);
+
+function main(): void
 {
 	const args = parseArgs();
 	console.log(`Running with: local=${args.local}, dryRun=${args.dryRun}`);
@@ -162,8 +177,8 @@ async function main()
 	console.log(`Loaded ${people.length} people from ${CONFIG_PATH}`);
 
 	// Get existing data
-	const existingPersons = executeQuery<ExistingPerson>('SELECT id, name FROM Person', args.local);
-	const existingUids = executeQuery<ExistingPersonUid>('SELECT uid, personId FROM PersonUid', args.local);
+	const existingPersons = executeQuery('SELECT id, name FROM Person', args.local, ExistingPersonSchema);
+	const existingUids = executeQuery('SELECT uid, personId FROM PersonUid', args.local, ExistingPersonUidSchema);
 
 	const personByName = new Map<string, ExistingPerson>();
 	for (const p of existingPersons)
@@ -221,7 +236,7 @@ async function main()
 				for (const dr of person.dateRanges)
 				{
 					const drId = randomUUID();
-					const startDate = dr.startDate || '';
+					const startDate = dr.startDate ?? '';
 					const endDate = dr.endDate ? `'${dr.endDate}'` : 'NULL';
 					statements.push(
 						`INSERT INTO PersonDateRange (id, personId, startDate, endDate, createdAt) VALUES ('${drId}', '${personId}', '${startDate}', ${endDate}, '${now}');`,
@@ -229,7 +244,7 @@ async function main()
 				}
 			}
 
-			const dateRangeCount = person.dateRanges?.length || 0;
+			const dateRangeCount = person.dateRanges?.length ?? 0;
 			console.log(
 				`Will add ${person.fullName} with ${person.uuids.length} UIDs and ${dateRangeCount} date ranges`,
 			);
@@ -247,4 +262,11 @@ async function main()
 	console.log('Finished populating people');
 }
 
-main().catch(console.error);
+try
+{
+	main();
+}
+catch (error)
+{
+	console.error(error);
+}

@@ -30,12 +30,18 @@ interface PersonOption
 	name: string;
 }
 
-export async function PlayerDetailPage({params, request}: RequestInfo)
+export async function PlayerDetailPage({
+	params,
+	request,
+}: RequestInfo<
+{
+	playerId: string;
+}>)
 {
 	const playerId = params.playerId;
 	const url = new URL(request.url);
 	const pageParam = url.searchParams.get('page');
-	const currentPage = Math.max(1, parseInt(pageParam || '1', 10) || 1);
+	const currentPage = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
 
 	let games: Game[] = [];
 	let error: string | null = null;
@@ -123,7 +129,7 @@ export async function PlayerDetailPage({params, request}: RequestInfo)
 			if (seenKeys.has(record.firebaseKey)) continue;
 			seenKeys.add(record.firebaseKey);
 
-			const gameData =
+			const gameData: unknown =
 				typeof record.rawGameData.gameJson === 'string'
 					? JSON.parse(record.rawGameData.gameJson)
 					: record.rawGameData.gameJson;
@@ -139,7 +145,7 @@ export async function PlayerDetailPage({params, request}: RequestInfo)
 		// Get player name from game if not already set
 		if (!playerName && games.length > 0)
 		{
-			playerName = games[0].players.find((p) => uidSet.has(p.uid))?.name || null;
+			playerName = games[0].players.find((p) => uidSet.has(p.uid))?.name ?? null;
 		}
 	}
 	catch (err)
@@ -188,6 +194,9 @@ export async function PlayerDetailPage({params, request}: RequestInfo)
 		stats.personName = playerName;
 	}
 
+	// oxlint-disable-next-line typescript/prefer-nullish-coalescing -- an empty name must also fall back to the id
+	const displayName = playerName || playerId;
+
 	return (
 		<div
 			style={
@@ -208,7 +217,7 @@ export async function PlayerDetailPage({params, request}: RequestInfo)
 						href: '/players',
 					},
 					{
-						label: playerName || playerId,
+						label: displayName,
 					},
 				]}
 			/>
@@ -226,7 +235,7 @@ export async function PlayerDetailPage({params, request}: RequestInfo)
 						margin: '0 0 0.5rem 0',
 					}}
 				>
-					Player Statistics: {playerName || playerId}
+					Player Statistics: {displayName}
 				</h1>
 				{isMapped ? (
 					<p
@@ -237,7 +246,7 @@ export async function PlayerDetailPage({params, request}: RequestInfo)
 							fontSize: '0.875rem',
 						}}
 					>
-						{playerUids.length} linked account{playerUids.length !== 1 ? 's' : ''}
+						{playerUids.length} linked account{playerUids.length === 1 ? '' : 's'}
 					</p>
 				) : (
 					<p
@@ -463,9 +472,9 @@ function GameHistorySection({games, playerUids, playerId, currentPage, gamesPerP
 				const playerRole = game.outcome?.roles?.find(
 					(r: {name: string; role: string}) => r.name === playerInGame?.name,
 				);
-				const normalizedRole = playerRole?.role?.toUpperCase();
+				const normalizedRole = playerRole?.role.toUpperCase();
 				const isEvil =
-					normalizedRole &&
+					normalizedRole !== undefined &&
 					['MORDRED', 'MORGANA', 'ASSASSIN', 'EVIL MINION', 'MINION OF MORDRED', 'OBERON'].includes(
 						normalizedRole,
 					);
@@ -479,6 +488,7 @@ function GameHistorySection({games, playerUids, playerId, currentPage, gamesPerP
 				{
 					if (!game.outcome) return null;
 
+					// oxlint-disable-next-line typescript/prefer-nullish-coalescing -- an empty reason must fall through to the message
 					const outcomeReason = game.outcome.reason || game.outcome.message;
 					const reasons:
 					{
@@ -919,7 +929,7 @@ function MappingSection({uid, playerName, allPeople}: MappingSectionProps)
 								type="text"
 								id="newPersonName"
 								name="newPersonName"
-								defaultValue={playerName || ''}
+								defaultValue={playerName ?? ''}
 								placeholder="Enter person name"
 								required
 								style={

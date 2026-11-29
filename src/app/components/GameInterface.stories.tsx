@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import GameInterface from './GameInterface';
+import type {AvalonApi} from './types';
 
 const meta: Meta<typeof GameInterface> =
 {
@@ -38,13 +39,17 @@ The component receives the complete Avalon game state as props and passes the re
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const createMockAvalon = (gamePhase: string = 'TEAM_PROPOSAL', missionIdx: number = 0, isAssassin: boolean = false) => (
+const createMockAvalon = (
+	gamePhase: string = 'TEAM_PROPOSAL',
+	missionIdx: number = 0,
+	isAssassin: boolean = false,
+): AvalonApi => (
 {
 	game:
 	{
 		missions: [
 			{
-				state: 'PENDING' as const,
+				state: 'PENDING',
 				teamSize: 2,
 				failsRequired: 1,
 				numFails: 0,
@@ -53,7 +58,7 @@ const createMockAvalon = (gamePhase: string = 'TEAM_PROPOSAL', missionIdx: numbe
 				proposals: [],
 			},
 			{
-				state: 'PENDING' as const,
+				state: 'PENDING',
 				teamSize: 3,
 				failsRequired: 1,
 				numFails: 0,
@@ -62,7 +67,7 @@ const createMockAvalon = (gamePhase: string = 'TEAM_PROPOSAL', missionIdx: numbe
 				proposals: [],
 			},
 			{
-				state: 'PENDING' as const,
+				state: 'PENDING',
 				teamSize: 2,
 				failsRequired: 1,
 				numFails: 0,
@@ -71,7 +76,7 @@ const createMockAvalon = (gamePhase: string = 'TEAM_PROPOSAL', missionIdx: numbe
 				proposals: [],
 			},
 			{
-				state: 'PENDING' as const,
+				state: 'PENDING',
 				teamSize: 3,
 				failsRequired: 1,
 				numFails: 0,
@@ -80,7 +85,7 @@ const createMockAvalon = (gamePhase: string = 'TEAM_PROPOSAL', missionIdx: numbe
 				proposals: [],
 			},
 			{
-				state: 'PENDING' as const,
+				state: 'PENDING',
 				teamSize: 3,
 				failsRequired: 1,
 				numFails: 0,
@@ -90,7 +95,11 @@ const createMockAvalon = (gamePhase: string = 'TEAM_PROPOSAL', missionIdx: numbe
 			},
 		],
 		id: '1',
-		players: ['CRAIGM', 'ZEHUA', 'VINAY', 'LUKEE', 'KEN'],
+		players: ['CRAIGM', 'ZEHUA', 'VINAY', 'LUKEE', 'KEN'].map((name) => (
+		{
+			uid: name,
+			name,
+		})),
 		timeCreated: new Date(),
 		currentMissionIdx: missionIdx,
 		phase: gamePhase,
@@ -99,6 +108,7 @@ const createMockAvalon = (gamePhase: string = 'TEAM_PROPOSAL', missionIdx: numbe
 		currentProposalIdx: 0,
 		currentProposal:
 		{
+			proposer: 'CRAIGM',
 			team: ['CRAIGM', 'ZEHUA'],
 			votes: [],
 			state: 'PENDING',
@@ -140,31 +150,31 @@ const createMockAvalon = (gamePhase: string = 'TEAM_PROPOSAL', missionIdx: numbe
 			MERLIN:
 			{
 				name: 'MERLIN',
-				team: 'good' as const,
+				team: 'good',
 				description: 'Knows who the evil players are',
 			},
 			PERCIVAL:
 			{
 				name: 'PERCIVAL',
-				team: 'good' as const,
+				team: 'good',
 				description: 'Knows who Merlin and Morgana are',
 			},
 			'LOYAL FOLLOWER':
 			{
 				name: 'LOYAL FOLLOWER',
-				team: 'good' as const,
+				team: 'good',
 				description: 'A loyal servant of Arthur',
 			},
 			MORGANA:
 			{
 				name: 'MORGANA',
-				team: 'evil' as const,
+				team: 'evil',
 				description: 'Appears as Merlin to Percival',
 			},
 			ASSASSIN:
 			{
 				name: 'ASSASSIN',
-				team: 'evil' as const,
+				team: 'evil',
 				description: 'Can assassinate Merlin',
 			},
 		},
@@ -175,7 +185,7 @@ export const TeamProposal: Story =
 {
 	args:
 	{
-		avalon: createMockAvalon('TEAM_PROPOSAL', 0) as any,
+		avalon: createMockAvalon('TEAM_PROPOSAL', 0),
 	},
 };
 
@@ -183,7 +193,7 @@ export const ProposalVote: Story =
 {
 	args:
 	{
-		avalon: createMockAvalon('PROPOSAL_VOTE', 0) as any,
+		avalon: createMockAvalon('PROPOSAL_VOTE', 0),
 	},
 };
 
@@ -191,7 +201,7 @@ export const MissionVote: Story =
 {
 	args:
 	{
-		avalon: createMockAvalon('MISSION_VOTE', 0) as any,
+		avalon: createMockAvalon('MISSION_VOTE', 0),
 	},
 };
 
@@ -199,6 +209,6 @@ export const Assassination: Story =
 {
 	args:
 	{
-		avalon: createMockAvalon('ASSASSINATION', 4, true) as any,
+		avalon: createMockAvalon('ASSASSINATION', 4, true),
 	},
 };

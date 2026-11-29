@@ -29,7 +29,14 @@ export function GameSummaryContent({
 	return (
 		<>
 			{!revealed && (
-				<button type="button" className={styles.revealButton} onClick={() => setRevealed(true)}>
+				<button
+					type="button"
+					className={styles.revealButton}
+					onClick={() =>
+					{
+						setRevealed(true);
+					}}
+				>
 					Reveal Outcome
 				</button>
 			)}

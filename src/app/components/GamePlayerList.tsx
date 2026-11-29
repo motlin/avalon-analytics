@@ -23,14 +23,15 @@ function joinWithAnd(array: string[]): string
 export default function GamePlayerList({avalon, onSelectedPlayers}: GamePlayerListProps)
 {
 	const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
+	const [selectionPhase, setSelectionPhase] = useState(avalon.game.phase);
 
 	const crownColor = (avalon.game.currentProposalIdx ?? 0) < 4 ? '#fcfc00' : '#cc0808';
 
 	const enableCheckboxes = (name: string): boolean =>
 	{
 		return (
-			(avalon.game.phase === 'TEAM_PROPOSAL' && avalon.game.currentProposer === avalon.user?.name) ||
-			(avalon.game.phase === 'ASSASSINATION' && avalon.lobby?.role?.assassin && name !== avalon.user?.name)
+			(avalon.game.phase === 'TEAM_PROPOSAL' && avalon.game.currentProposer === avalon.user.name) ||
+			(avalon.game.phase === 'ASSASSINATION' && avalon.lobby.role?.assassin === true && name !== avalon.user.name)
 		);
 	};
 
@@ -38,18 +39,18 @@ export default function GamePlayerList({avalon, onSelectedPlayers}: GamePlayerLi
 	{
 		return (
 			(avalon.game.phase === 'PROPOSAL_VOTE' || avalon.game.phase === 'MISSION_VOTE') &&
-			(avalon.game.currentProposal?.team?.includes(name) ?? false)
+			(avalon.game.currentProposal?.team.includes(name) ?? false)
 		);
 	};
 
 	const hasVoted = (name: string): boolean =>
 	{
-		return avalon.game.phase === 'PROPOSAL_VOTE' && (avalon.game.currentProposal?.votes?.includes(name) ?? false);
+		return avalon.game.phase === 'PROPOSAL_VOTE' && (avalon.game.currentProposal?.votes.includes(name) ?? false);
 	};
 
 	const waitingOnVote = (name: string): boolean =>
 	{
-		return avalon.game.phase === 'PROPOSAL_VOTE' && !avalon.game.currentProposal?.votes?.includes(name);
+		return avalon.game.phase === 'PROPOSAL_VOTE' && !avalon.game.currentProposal?.votes.includes(name);
 	};
 
 	const wasOnLastTeamProposed = (name: string): boolean =>
@@ -58,10 +59,11 @@ export default function GamePlayerList({avalon, onSelectedPlayers}: GamePlayerLi
 		{
 			case 'TEAM_PROPOSAL':
 			case 'ASSASSINATION':
-				return avalon.game.lastProposal?.team?.includes(name) ?? false;
+				return avalon.game.lastProposal?.team.includes(name) ?? false;
 			case 'PROPOSAL_VOTE':
 			case 'MISSION_VOTE':
-				return avalon.game.currentProposal?.team?.includes(name) ?? false;
+				return avalon.game.currentProposal?.team.includes(name) ?? false;
+			case undefined:
 			default:
 				console.error('Unhandled game phase', avalon.game.phase);
 				return false;
@@ -72,11 +74,11 @@ export default function GamePlayerList({avalon, onSelectedPlayers}: GamePlayerLi
 	{
 		if (avalon.game.phase === 'TEAM_PROPOSAL' || avalon.game.phase === 'ASSASSINATION')
 		{
-			return avalon.game.lastProposal?.votes?.includes(name) ?? false;
+			return avalon.game.lastProposal?.votes.includes(name) ?? false;
 		}
 		else if (avalon.game.phase === 'MISSION_VOTE')
 		{
-			return avalon.game.currentProposal?.votes?.includes(name) ?? false;
+			return avalon.game.currentProposal?.votes.includes(name) ?? false;
 		}
 		return false;
 	};
@@ -85,11 +87,11 @@ export default function GamePlayerList({avalon, onSelectedPlayers}: GamePlayerLi
 	{
 		if (avalon.game.phase === 'TEAM_PROPOSAL' || avalon.game.phase === 'ASSASSINATION')
 		{
-			return !(avalon.game.lastProposal?.votes?.includes(name) ?? true);
+			return !(avalon.game.lastProposal?.votes.includes(name) ?? true);
 		}
 		else if (avalon.game.phase === 'MISSION_VOTE')
 		{
-			return !(avalon.game.currentProposal?.votes?.includes(name) ?? true);
+			return !(avalon.game.currentProposal?.votes.includes(name) ?? true);
 		}
 		return false;
 	};
@@ -158,10 +160,12 @@ export default function GamePlayerList({avalon, onSelectedPlayers}: GamePlayerLi
 		onSelectedPlayers(selectedPlayers);
 	}, [selectedPlayers, onSelectedPlayers]);
 
-	useEffect(() =>
+	// Clear the selection whenever the game moves to a new phase.
+	if (selectionPhase !== avalon.game.phase)
 	{
+		setSelectionPhase(avalon.game.phase);
 		setSelectedPlayers([]);
-	}, [avalon.game.phase]);
+	}
 
 	return (
 		<div className={styles.playerList}>
@@ -176,7 +180,10 @@ export default function GamePlayerList({avalon, onSelectedPlayers}: GamePlayerLi
 									type="checkbox"
 									className={styles.checkbox}
 									checked={selectedPlayers.includes(playerName)}
-									onChange={(e) => handleCheckboxChange(playerName, e.target.checked)}
+									onChange={(e) =>
+									{
+										handleCheckboxChange(playerName, e.target.checked);
+									}}
 								/>
 							)}
 							{selectedForMission(playerName) && (
@@ -215,7 +222,7 @@ export default function GamePlayerList({avalon, onSelectedPlayers}: GamePlayerLi
 
 						<div className={styles.iconColumn}>
 							{tooltipText(playerName) && (
-								<div className={styles.statusIcons} title={tooltipText(playerName) || ''}>
+								<div className={styles.statusIcons} title={tooltipText(playerName) ?? ''}>
 									<span className="fa-layers fa-fw">
 										{wasOnLastTeamProposed(playerName) && (
 											<FontAwesomeIcon

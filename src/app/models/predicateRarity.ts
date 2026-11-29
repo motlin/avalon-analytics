@@ -137,11 +137,11 @@ export const RARITY_ORDER: Record<Rarity, number> =
  */
 export function getPredicateRarity(predicateName: string): Rarity
 {
-	const fireCount = PREDICATE_FIRE_COUNTS[predicateName];
-	if (fireCount === undefined)
+	if (!Object.hasOwn(PREDICATE_FIRE_COUNTS, predicateName))
 	{
 		return 'common';
 	}
+	const fireCount = PREDICATE_FIRE_COUNTS[predicateName];
 
 	for (const threshold of RARITY_THRESHOLDS)
 	{

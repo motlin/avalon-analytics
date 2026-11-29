@@ -1,8 +1,9 @@
 import type {StorybookConfig} from '@storybook/react-vite';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {mergeConfig} from 'vite-plus';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const storybookDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 const config: StorybookConfig =
 {
@@ -13,38 +14,27 @@ const config: StorybookConfig =
 		name: '@storybook/react-vite',
 		options: {},
 	},
-	features:
+	viteFinal(viteConfig)
 	{
-		interactionsDebugger: true,
-	},
-	async viteFinal(config)
-	{
-		return {
-			...config,
-			resolve:
+		return mergeConfig(
+			viteConfig,
 			{
-				...config.resolve,
-				alias:
+				resolve:
 				{
-					...config.resolve?.alias,
-					'@': path.resolve(__dirname, '../src'),
-					'@generated': path.resolve(__dirname, '../generated'),
+					alias:
+					{
+						'@': path.resolve(storybookDirectory, '../src'),
+						'@generated': path.resolve(storybookDirectory, '../generated'),
+					},
+					dedupe: ['react', 'react-dom'],
 				},
-				dedupe: ['react', 'react-dom'],
+				optimizeDeps:
+				{
+					include: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+					exclude: ['@storybook/react-vite'],
+				},
 			},
-			optimizeDeps:
-			{
-				...config.optimizeDeps,
-				include: [
-					...(config.optimizeDeps?.include || []),
-					'react',
-					'react-dom',
-					'react/jsx-runtime',
-					'react/jsx-dev-runtime',
-				],
-				exclude: [...(config.optimizeDeps?.exclude || []), '@storybook/react-vite'],
-			},
-		};
+		);
 	},
 };
 export default config;

@@ -52,6 +52,7 @@ const MissionSummaryTable: React.FC<MissionSummaryTableProps> = ({game, showSpoi
 
 								return (
 									<td
+										// oxlint-disable-next-line react/no-array-index-key -- missions and proposals have no id; their position is their identity
 										key={`${player}_proposal${missionIndex}_${proposalIndex}`}
 										className={styles.proposalCell}
 									>
@@ -86,6 +87,7 @@ const MissionSummaryTable: React.FC<MissionSummaryTableProps> = ({game, showSpoi
 							});
 
 							const missionVoteCell = (
+								// oxlint-disable-next-line react/no-array-index-key -- missions and proposals have no id; their position is their identity
 								<td key={`${player}_mission${missionIndex}`} className={styles.missionResult}>
 									{mission.team.includes(player) && missionVotes && (
 										<span className="fa-layers fa-fw">
@@ -101,7 +103,7 @@ const MissionSummaryTable: React.FC<MissionSummaryTableProps> = ({game, showSpoi
 								</td>
 							);
 
-							return [...proposalCells, missionVoteCell];
+							return proposalCells.concat(missionVoteCell);
 						})}
 					</tr>
 				))}

@@ -96,7 +96,8 @@ export async function GamesList({request}: RequestInfo)
 
 		for (const rawGame of rawGames)
 		{
-			const gameData = typeof rawGame.gameJson === 'string' ? JSON.parse(rawGame.gameJson) : rawGame.gameJson;
+			const gameData: unknown =
+				typeof rawGame.gameJson === 'string' ? JSON.parse(rawGame.gameJson) : rawGame.gameJson;
 			const parsed = GameSchema.safeParse(gameData);
 			if (parsed.success)
 			{
@@ -148,6 +149,7 @@ export async function GamesList({request}: RequestInfo)
 								const {dateString, timeString} = formatGameDate(game.timeCreated);
 
 								return (
+									// oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the link text is the date, time, server and player list in the nested spans, which the rule does not look deep enough to see
 									<a key={game.id} href={`/game/${game.id}`} className={styles.gameCard}>
 										<div className={styles.gameCardHeader}>
 											<span className={styles.dateText}>{dateString}</span>
@@ -179,16 +181,32 @@ export async function GamesList({request}: RequestInfo)
 	);
 }
 
-async function BehaviorGamesList({personId, behavior, url}: {personId: string; behavior: string; url: URL})
+type BehaviorGamesResult =
+	|
+	  {
+			kind: 'error';
+			message: string;
+	  }
+	|
+	  {
+			kind: 'personNotFound';
+	  }
+	|
+	  {
+			kind: 'noData';
+			personName: string;
+	  }
+	|
+	  {
+			kind: 'loaded';
+			personName: string;
+			games: BehaviorGame[];
+			totalFires: number;
+			totalOpportunities: number;
+	  };
+
+async function loadBehaviorGames(personId: string, behavior: string): Promise<BehaviorGamesResult>
 {
-	let error: string | null = null;
-	let personName: string | null = null;
-	let games: BehaviorGame[] = [];
-	let totalFires = 0;
-	let totalOpportunities = 0;
-
-	const firedFilter = url.searchParams.get('fired') ?? 'true';
-
 	try
 	{
 		await setupDb(env);
@@ -200,26 +218,10 @@ async function BehaviorGamesList({personId, behavior, url}: {personId: string; b
 
 		if (!person)
 		{
-			return (
-				<div className={styles.container}>
-					<Breadcrumb
-						items={[
-							{
-								label: 'Home',
-								href: '/',
-							},
-							{
-								label: 'Person Not Found',
-							},
-						]}
-					/>
-					<h1>Person Not Found</h1>
-					<p>No person found with ID: {personId}</p>
-				</div>
-			);
+			return {
+				kind: 'personNotFound',
+			};
 		}
-
-		personName = person.name;
 
 		const annotationStats = await db.personAnnotationStats.findFirst(
 			{
@@ -247,31 +249,11 @@ async function BehaviorGamesList({personId, behavior, url}: {personId: string; b
 
 		if (!annotationStats)
 		{
-			return (
-				<div className={styles.container}>
-					<Breadcrumb
-						items={[
-							{
-								label: 'Home',
-								href: '/',
-							},
-							{
-								label: personName,
-								href: `/person/${personId}`,
-							},
-							{
-								label: formatPredicateName(behavior),
-							},
-						]}
-					/>
-					<h1>No Data</h1>
-					<p>No annotation data found for this behavior.</p>
-				</div>
-			);
+			return {
+				kind: 'noData',
+				personName: person.name,
+			};
 		}
-
-		totalFires = annotationStats.fires;
-		totalOpportunities = annotationStats.opportunities;
 
 		const gameKeys = annotationStats.gameInstances.map((g) => g.firebaseKey);
 		const rawGames = await db.rawGameData.findMany(
@@ -293,22 +275,86 @@ async function BehaviorGamesList({personId, behavior, url}: {personId: string; b
 
 		const gameDates = new Map(rawGames.map((g) => [g.firebaseKey, g.createdAt]));
 
-		games = annotationStats.gameInstances
+		const games = annotationStats.gameInstances
 			.map((g) => (
 			{
 				firebaseKey: g.firebaseKey,
 				fired: g.fired,
 				role: g.role,
-				gameDate: gameDates.get(g.firebaseKey) || new Date(0),
+				gameDate: gameDates.get(g.firebaseKey) ?? new Date(0),
 			}))
-			.sort((a, b) => b.gameDate.getTime() - a.gameDate.getTime());
+			.toSorted((a, b) => b.gameDate.getTime() - a.gameDate.getTime());
+
+		return {
+			kind: 'loaded',
+			personName: person.name,
+			games,
+			totalFires: annotationStats.fires,
+			totalOpportunities: annotationStats.opportunities,
+		};
 	}
 	catch (err)
 	{
-		error = err instanceof Error ? err.message : 'Failed to load data';
+		return {
+			kind: 'error',
+			message: err instanceof Error ? err.message : 'Failed to load data',
+		};
+	}
+}
+
+async function BehaviorGamesList({personId, behavior, url}: {personId: string; behavior: string; url: URL})
+{
+	const firedFilter = url.searchParams.get('fired') ?? 'true';
+
+	const result = await loadBehaviorGames(personId, behavior);
+
+	if (result.kind === 'personNotFound')
+	{
+		return (
+			<div className={styles.container}>
+				<Breadcrumb
+					items={[
+						{
+							label: 'Home',
+							href: '/',
+						},
+						{
+							label: 'Person Not Found',
+						},
+					]}
+				/>
+				<h1>Person Not Found</h1>
+				<p>No person found with ID: {personId}</p>
+			</div>
+		);
 	}
 
-	if (error)
+	if (result.kind === 'noData')
+	{
+		return (
+			<div className={styles.container}>
+				<Breadcrumb
+					items={[
+						{
+							label: 'Home',
+							href: '/',
+						},
+						{
+							label: result.personName,
+							href: `/person/${personId}`,
+						},
+						{
+							label: formatPredicateName(behavior),
+						},
+					]}
+				/>
+				<h1>No Data</h1>
+				<p>No annotation data found for this behavior.</p>
+			</div>
+		);
+	}
+
+	if (result.kind === 'error')
 	{
 		return (
 			<div className={styles.container}>
@@ -324,10 +370,12 @@ async function BehaviorGamesList({personId, behavior, url}: {personId: string; b
 					]}
 				/>
 				<h1>Error</h1>
-				<p>{error}</p>
+				<p>{result.message}</p>
 			</div>
 		);
 	}
+
+	const {personName, games, totalFires, totalOpportunities} = result;
 
 	const displayName = formatPredicateName(behavior);
 	const firedGames = games.filter((g) => g.fired);

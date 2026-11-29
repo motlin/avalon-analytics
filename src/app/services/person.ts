@@ -13,8 +13,8 @@ interface PersonWithUids
  */
 class PersonService
 {
-	private uidToPersonName: Map<string, string> = new Map();
-	private uidToPersonId: Map<string, string> = new Map();
+	private readonly uidToPersonName: Map<string, string> = new Map();
+	private readonly uidToPersonId: Map<string, string> = new Map();
 	private initialized = false;
 
 	/**
@@ -168,10 +168,7 @@ let personService: PersonService | null = null;
  */
 export function getPersonService(): PersonService
 {
-	if (!personService)
-	{
-		personService = new PersonService();
-	}
+	personService ??= new PersonService();
 	return personService;
 }
 

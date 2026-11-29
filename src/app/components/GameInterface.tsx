@@ -22,13 +22,13 @@ const GameInterface: React.FC<GameInterfaceProps> = ({avalon}: GameInterfaceProp
 	return (
 		<div className={styles.root}>
 			<div className={styles.container}>
-				<Missions avalon={avalon as any} />
+				<Missions avalon={avalon} />
 			</div>
 			<div className={styles.container}>
-				<GameParticipants avalon={avalon as any} onSelectedPlayers={updateSelectedPlayers} />
+				<GameParticipants avalon={avalon} onSelectedPlayers={updateSelectedPlayers} />
 			</div>
 			<div className={styles.container}>
-				<ActionPane avalon={avalon as any} selectedPlayers={selectedPlayers} />
+				<ActionPane avalon={avalon} selectedPlayers={selectedPlayers} />
 			</div>
 		</div>
 	);

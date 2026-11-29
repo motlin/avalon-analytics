@@ -8,7 +8,8 @@
  */
 
 import * as fs from 'node:fs';
-import type {Game} from '../app/models/game';
+import {z} from 'zod';
+import {GameSchema} from '../app/models/game';
 import {annotateGame, getGameStats} from '../app/models/gameAnnotator';
 import {requireEnv} from './env';
 import {listGameLogFiles} from './game-log-files';
@@ -28,12 +29,18 @@ function analyzeGames(logsDir: string): Map<string, PredicateStats>
 	let processedCount = 0;
 	let errorCount = 0;
 
-	for (const {filePath} of files)
+	for (const {firebaseKey, filePath} of files)
 	{
 		try
 		{
 			const content = fs.readFileSync(filePath, 'utf-8');
-			const game = JSON.parse(content) as Game;
+			// Log files do not carry the game id; the file name is the id.
+			const game = GameSchema.parse(
+				{
+					...z.record(z.string(), z.unknown()).parse(JSON.parse(content)),
+					id: firebaseKey,
+				},
+			);
 
 			// Skip games without outcome (incomplete games)
 			if (!game.outcome?.roles)
@@ -114,7 +121,7 @@ function main()
 	const predicateStats = analyzeGames(logsDir);
 
 	// Sort by count (ascending = rarest first)
-	const sorted = [...predicateStats.values()].sort((a, b) => a.count - b.count);
+	const sorted = [...predicateStats.values()].toSorted((a, b) => a.count - b.count);
 
 	// Output as table
 	console.log('Predicate Frequency Analysis (rarest first = most interesting)\n');

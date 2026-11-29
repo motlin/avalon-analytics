@@ -34,7 +34,7 @@ export async function PlayersPage({request}: RequestInfo)
 {
 	const url = new URL(request.url);
 	const pageParam = url.searchParams.get('page');
-	const currentPage = Math.max(1, parseInt(pageParam || '1', 10) || 1);
+	const currentPage = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
 
 	let playerStats: PlayerStatsRow[] = [];
 	let totalPlayers = 0;

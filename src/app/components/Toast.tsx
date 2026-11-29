@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useEffectEvent} from 'react';
 import styles from './Toast.module.css';
 
 type ToastType = 'success' | 'error' | 'warning' | 'info';
@@ -25,29 +25,19 @@ const Toast: React.FC<ToastProps> = ({
 }) =>
 {
 	const [isVisible, setIsVisible] = useState<boolean>(visible);
+	const [syncedVisible, setSyncedVisible] = useState<boolean>(visible);
 	const [isExiting, setIsExiting] = useState<boolean>(false);
 
-	useEffect(() =>
+	// Follow the visible prop whenever it changes.
+	if (syncedVisible !== visible)
 	{
+		setSyncedVisible(visible);
 		setIsVisible(visible);
 		if (visible)
 		{
 			setIsExiting(false);
 		}
-	}, [visible]);
-
-	useEffect(() =>
-	{
-		if (isVisible && duration > 0)
-		{
-			const timer = setTimeout(() =>
-			{
-				handleClose();
-			}, duration);
-
-			return () => clearTimeout(timer);
-		}
-	}, [isVisible, duration]);
+	}
 
 	const handleClose = () =>
 	{
@@ -58,6 +48,26 @@ const Toast: React.FC<ToastProps> = ({
 			onClose?.();
 		}, 300);
 	};
+
+	const closeAfterDuration = useEffectEvent(handleClose);
+
+	useEffect(() =>
+	{
+		if (!isVisible || !(duration > 0))
+		{
+			return undefined;
+		}
+
+		const timer = setTimeout(() =>
+		{
+			closeAfterDuration();
+		}, duration);
+
+		return () =>
+		{
+			clearTimeout(timer);
+		};
+	}, [isVisible, duration]);
 
 	if (!isVisible && !isExiting)
 	{

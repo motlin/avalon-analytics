@@ -109,7 +109,7 @@ const FirstAllGoodTeamPredicate: ProposalPredicate =
 	{
 		if (!isAllGoodTeam(context)) return false;
 		const first = findFirstProposalMatching(context, isAllGoodTeam);
-		return first?.missionNumber === context.missionNumber && first?.proposalNumber === context.proposalNumber;
+		return first?.missionNumber === context.missionNumber && first.proposalNumber === context.proposalNumber;
 	},
 	isWeird: () => true,
 	isWorthCommentary: () => true,
@@ -136,7 +136,7 @@ const FirstAllGoodTeamOfMaxSizePredicate: ProposalPredicate =
 		{
 			return ctx.mission.teamSize === maxSize && isAllGoodTeam(ctx);
 		});
-		return first?.missionNumber === context.missionNumber && first?.proposalNumber === context.proposalNumber;
+		return first?.missionNumber === context.missionNumber && first.proposalNumber === context.proposalNumber;
 	},
 	isWeird: () => true,
 	isWorthCommentary: () => true,
@@ -404,7 +404,7 @@ const OneEvilTeamFirstPredicate: ProposalPredicate =
 		{
 			return ctx.mission.failsRequired === 2 && countSeenEvilOnTeam(ctx) === 1;
 		});
-		return first?.missionNumber === context.missionNumber && first?.proposalNumber === context.proposalNumber;
+		return first?.missionNumber === context.missionNumber && first.proposalNumber === context.proposalNumber;
 	},
 	isWeird: () => true,
 	isWorthCommentary: () => true,
@@ -440,7 +440,7 @@ const SameTeamSucceededMissionProposalPredicate: ProposalPredicate =
 	isRelevant: () => true,
 	isWeird: (context) =>
 	{
-		const currentTeam = [...context.proposal.team].sort();
+		const currentTeam = [...context.proposal.team].toSorted();
 
 		// Look through all previous missions that succeeded
 		for (let missionIndex = 0; missionIndex < context.missionNumber; missionIndex++)
@@ -452,7 +452,7 @@ const SameTeamSucceededMissionProposalPredicate: ProposalPredicate =
 			const approvedProposal = mission.proposals[mission.proposals.length - 1];
 			if (approvedProposal.state !== 'APPROVED') continue;
 
-			const previousTeam = [...approvedProposal.team].sort();
+			const previousTeam = [...approvedProposal.team].toSorted();
 			if (JSON.stringify(currentTeam) === JSON.stringify(previousTeam))
 			{
 				return true;
@@ -464,7 +464,7 @@ const SameTeamSucceededMissionProposalPredicate: ProposalPredicate =
 	getCommentary: (context) =>
 	{
 		const role = toDisplayRole(getLeaderRole(context));
-		const currentTeam = [...context.proposal.team].sort();
+		const currentTeam = [...context.proposal.team].toSorted();
 
 		// Find the previous matching succeeded mission
 		for (let missionIndex = 0; missionIndex < context.missionNumber; missionIndex++)
@@ -475,7 +475,7 @@ const SameTeamSucceededMissionProposalPredicate: ProposalPredicate =
 			const approvedProposal = mission.proposals[mission.proposals.length - 1];
 			if (approvedProposal.state !== 'APPROVED') continue;
 
-			const previousTeam = [...approvedProposal.team].sort();
+			const previousTeam = [...approvedProposal.team].toSorted();
 			if (JSON.stringify(currentTeam) === JSON.stringify(previousTeam))
 			{
 				return `${getRoleEmoji(role)} ${role} ${context.proposal.proposer} copied the team from succeeded mission ${missionIndex + 1}.`;
@@ -494,7 +494,7 @@ const SameTeamFailedMissionProposalPredicate: ProposalPredicate =
 	isRelevant: () => true,
 	isWeird: (context) =>
 	{
-		const currentTeam = [...context.proposal.team].sort();
+		const currentTeam = [...context.proposal.team].toSorted();
 
 		// Look through all previous missions that failed
 		for (let missionIndex = 0; missionIndex < context.missionNumber; missionIndex++)
@@ -506,7 +506,7 @@ const SameTeamFailedMissionProposalPredicate: ProposalPredicate =
 			const approvedProposal = mission.proposals[mission.proposals.length - 1];
 			if (approvedProposal.state !== 'APPROVED') continue;
 
-			const previousTeam = [...approvedProposal.team].sort();
+			const previousTeam = [...approvedProposal.team].toSorted();
 			if (JSON.stringify(currentTeam) === JSON.stringify(previousTeam))
 			{
 				return true;
@@ -518,7 +518,7 @@ const SameTeamFailedMissionProposalPredicate: ProposalPredicate =
 	getCommentary: (context) =>
 	{
 		const role = toDisplayRole(getLeaderRole(context));
-		const currentTeam = [...context.proposal.team].sort();
+		const currentTeam = [...context.proposal.team].toSorted();
 
 		// Find the previous matching failed mission
 		for (let missionIndex = 0; missionIndex < context.missionNumber; missionIndex++)
@@ -529,7 +529,7 @@ const SameTeamFailedMissionProposalPredicate: ProposalPredicate =
 			const approvedProposal = mission.proposals[mission.proposals.length - 1];
 			if (approvedProposal.state !== 'APPROVED') continue;
 
-			const previousTeam = [...approvedProposal.team].sort();
+			const previousTeam = [...approvedProposal.team].toSorted();
 			if (JSON.stringify(currentTeam) === JSON.stringify(previousTeam))
 			{
 				return `${getRoleEmoji(role)} ${role} ${context.proposal.proposer} copied the team from failed mission ${missionIndex + 1}.`;
@@ -548,7 +548,7 @@ const SameTeamRejectedProposalPredicate: ProposalPredicate =
 	isRelevant: () => true,
 	isWeird: (context) =>
 	{
-		const currentTeam = [...context.proposal.team].sort();
+		const currentTeam = [...context.proposal.team].toSorted();
 
 		// Look through all previous proposals for rejected ones
 		for (let missionIndex = 0; missionIndex <= context.missionNumber; missionIndex++)
@@ -561,7 +561,7 @@ const SameTeamRejectedProposalPredicate: ProposalPredicate =
 			{
 				const previousProposal = mission.proposals[proposalIndex];
 				if (previousProposal.state !== 'REJECTED') continue;
-				const previousTeam = [...previousProposal.team].sort();
+				const previousTeam = [...previousProposal.team].toSorted();
 				if (JSON.stringify(currentTeam) === JSON.stringify(previousTeam))
 				{
 					return true;
@@ -574,7 +574,7 @@ const SameTeamRejectedProposalPredicate: ProposalPredicate =
 	getCommentary: (context) =>
 	{
 		const role = toDisplayRole(getLeaderRole(context));
-		const currentTeam = [...context.proposal.team].sort();
+		const currentTeam = [...context.proposal.team].toSorted();
 
 		// Find the previous matching rejected proposal
 		for (let missionIndex = 0; missionIndex <= context.missionNumber; missionIndex++)
@@ -587,7 +587,7 @@ const SameTeamRejectedProposalPredicate: ProposalPredicate =
 			{
 				const previousProposal = mission.proposals[proposalIndex];
 				if (previousProposal.state !== 'REJECTED') continue;
-				const previousTeam = [...previousProposal.team].sort();
+				const previousTeam = [...previousProposal.team].toSorted();
 				if (JSON.stringify(currentTeam) === JSON.stringify(previousTeam))
 				{
 					return `${getRoleEmoji(role)} ${role} ${context.proposal.proposer} re-proposed the rejected team from mission ${missionIndex + 1} proposal ${proposalIndex + 1}.`;

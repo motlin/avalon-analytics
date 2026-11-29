@@ -31,7 +31,7 @@ export async function PeoplePage({request}: RequestInfo)
 {
 	const url = new URL(request.url);
 	const pageParam = url.searchParams.get('page');
-	const currentPage = Math.max(1, parseInt(pageParam || '1', 10) || 1);
+	const currentPage = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
 
 	let personStats: PersonStatsRow[] = [];
 	let totalPeople = 0;

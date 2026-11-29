@@ -18,14 +18,14 @@ type Story = StoryObj<typeof meta>;
 
 const createMockAvalon = (initialEvents: string[] = []) =>
 {
-	let eventCallback: ((event: string, ...args: any[]) => void) | null = null;
+	let eventCallback: ((event: string, ...args: unknown[]) => void) | null = null;
 
 	return {
-		notifyEvent: (event: string, ...args: any[]) =>
+		notifyEvent: (event: string, ...args: unknown[]) =>
 		{
 			console.log('Event emitted:', event, ...args);
 		},
-		onEvent: (callback: (event: string, ...args: any[]) => void) =>
+		onEvent: (callback: (event: string, ...args: unknown[]) => void) =>
 		{
 			eventCallback = callback;
 
@@ -46,7 +46,7 @@ const createMockAvalon = (initialEvents: string[] = []) =>
 				eventCallback = null;
 			};
 		},
-		triggerEvent: (event: string, ...args: any[]) =>
+		triggerEvent: (event: string, ...args: unknown[]) =>
 		{
 			if (eventCallback)
 			{
@@ -82,33 +82,45 @@ export const Hidden: Story =
 	},
 };
 
-export const InteractiveExample: Story =
+const InteractiveExampleDemo = () =>
 {
-	render: () =>
-	{
-		const [mockAvalon] = useState(() => createMockAvalon());
+	const [mockAvalon] = useState(() => createMockAvalon());
 
-		return (
-			<div>
-				<div
-					style={
+	return (
+		<div>
+			<div
+				style={
+				{
+					marginBottom: '16px',
+				}}
+			>
+				<button
+					onClick={() =>
 					{
-						marginBottom: '16px',
+						mockAvalon.triggerEvent('GAME_STARTED');
 					}}
 				>
-					<button onClick={() => mockAvalon.triggerEvent('GAME_STARTED')}>Trigger Game Started</button>
-					<button
-						onClick={() => mockAvalon.triggerEvent('GAME_ENDED')}
-						style={
-						{
-							marginLeft: '8px',
-						}}
-					>
-						Trigger Game Ended
-					</button>
-				</div>
-				<StartGameEventHandler avalon={mockAvalon} />
+					Trigger Game Started
+				</button>
+				<button
+					onClick={() =>
+					{
+						mockAvalon.triggerEvent('GAME_ENDED');
+					}}
+					style={
+					{
+						marginLeft: '8px',
+					}}
+				>
+					Trigger Game Ended
+				</button>
 			</div>
-		);
-	},
+			<StartGameEventHandler avalon={mockAvalon} />
+		</div>
+	);
+};
+
+export const InteractiveExample: Story =
+{
+	render: () => <InteractiveExampleDemo />,
 };

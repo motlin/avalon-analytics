@@ -2,11 +2,19 @@ import React, {useState, useEffect} from 'react';
 import LobbyPlayerList from './LobbyPlayerList';
 import RoleList from './RoleList';
 import styles from './Lobby.module.css';
-// @ts-expect-error - mjs module
-import avalonLib from '../../../server/common/avalonlib.mjs';
+// @ts-expect-error -- avalonlib.d.ts does not declare the default export of avalonlib.mjs
+import untypedAvalonLib from '../../../server/common/avalonlib.mjs';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faEnvelopeSquare, faInfoCircle, faPlay} from '@fortawesome/free-solid-svg-icons';
 import type {AvalonApi} from './types';
+
+interface AvalonLib
+{
+	getNumEvilForGameSize: (numPlayers: number) => number;
+}
+
+// oxlint-disable-next-line typescript/no-unsafe-assignment -- typed here because avalonlib.mjs has no usable declarations (avalonlib.d.ts lacks its default export)
+const avalonLib: AvalonLib = untypedAvalonLib;
 
 interface LobbyProps
 {
@@ -44,7 +52,7 @@ const Lobby: React.FC<LobbyProps> = ({avalon}) =>
 		}
 		if (!avalon.isAdmin)
 		{
-			return `Waiting for ${avalon.lobby.admin?.name || 'admin'} to start game...`;
+			return `Waiting for ${avalon.lobby.admin?.name ?? 'admin'} to start game...`;
 		}
 		return null;
 	};
@@ -84,18 +92,6 @@ const Lobby: React.FC<LobbyProps> = ({avalon}) =>
 
 	return (
 		<div className={styles.container}>
-			{false && (avalon.user.stats?.games ?? 0) >= 3 && (
-				<div className={styles.shutdownCard}>
-					<div className={styles.shutdownTitle}>
-						<h3>Server Shutdown</h3>
-					</div>
-					<div className={styles.shutdownText}>
-						Due to mounting costs, we're asking for your donations to keep the server running. Please pitch
-						in if you enjoy playing here. Every little bit helps.
-					</div>
-				</div>
-			)}
-
 			<div className={styles.mainLayout}>
 				<div className={styles.playersSection}>
 					<div className={styles.sectionContainer}>
@@ -132,8 +128,22 @@ const Lobby: React.FC<LobbyProps> = ({avalon}) =>
 			{canStartGame() && (
 				<div className={styles.optionsSection}>
 					{showOptionGameLog && (
-						<div className={styles.dialogOverlay} onClick={() => setShowOptionGameLog(false)}>
-							<div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+						<div
+							className={styles.dialogOverlay}
+							role="presentation"
+							onClick={() =>
+							{
+								setShowOptionGameLog(false);
+							}}
+						>
+							<div
+								className={styles.dialog}
+								role="presentation"
+								onClick={(e) =>
+								{
+									e.stopPropagation();
+								}}
+							>
 								<div className={styles.dialogTitle}>
 									<h3>Enable in-game log display</h3>
 								</div>
@@ -142,7 +152,14 @@ const Lobby: React.FC<LobbyProps> = ({avalon}) =>
 									less social and more analytical. It will also make it harder to hide as Merlin! Use
 									at your own risk.
 								</div>
-								<button onClick={() => setShowOptionGameLog(false)}>Close</button>
+								<button
+									onClick={() =>
+									{
+										setShowOptionGameLog(false);
+									}}
+								>
+									Close
+								</button>
 							</div>
 						</div>
 					)}
@@ -159,7 +176,13 @@ const Lobby: React.FC<LobbyProps> = ({avalon}) =>
 							</div>
 							<div className={styles.optionLabel}>Enable in-game log display</div>
 							<div className={styles.infoButton}>
-								<button onClick={() => setShowOptionGameLog(true)} className={styles.infoBtn}>
+								<button
+									onClick={() =>
+									{
+										setShowOptionGameLog(true);
+									}}
+									className={styles.infoBtn}
+								>
 									<FontAwesomeIcon icon={faInfoCircle} />
 								</button>
 							</div>
@@ -172,7 +195,10 @@ const Lobby: React.FC<LobbyProps> = ({avalon}) =>
 				{canStartGame() ? (
 					<button
 						className={`${styles.startButton} ${startingGame ? styles.startButtonLoading : ''}`}
-						onClick={handleStartGame}
+						onClick={() =>
+						{
+							void handleStartGame();
+						}}
 						disabled={startingGame}
 					>
 						<span className={styles.startButtonIcon}>

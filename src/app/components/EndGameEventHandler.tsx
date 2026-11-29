@@ -16,7 +16,7 @@ const EndGameEventHandler: React.FC<EndGameEventHandlerProps> = ({avalon}) =>
 
 	useEffect(() =>
 	{
-		if (!avalon.onEvent) return;
+		if (!avalon.onEvent) return undefined;
 
 		const unsubscribe = avalon.onEvent((event: string) =>
 		{
@@ -40,7 +40,7 @@ const EndGameEventHandler: React.FC<EndGameEventHandlerProps> = ({avalon}) =>
 
 	const getTitle = () =>
 	{
-		if (!avalon.lobby.game?.outcome?.state) return '';
+		if (!avalon.lobby.game.outcome?.state) return '';
 
 		switch (avalon.lobby.game.outcome.state)
 		{
@@ -55,7 +55,7 @@ const EndGameEventHandler: React.FC<EndGameEventHandlerProps> = ({avalon}) =>
 		}
 	};
 
-	if (!avalon.lobby.game?.outcome)
+	if (!avalon.lobby.game.outcome)
 	{
 		return null;
 	}
@@ -73,34 +73,33 @@ const EndGameEventHandler: React.FC<EndGameEventHandlerProps> = ({avalon}) =>
 						<h2>{getTitle()}</h2>
 					</div>
 					<div className={styles.content}>
-						<p className={styles.message}>{avalon.lobby.game.outcome.message || ''}</p>
+						<p className={styles.message}>{avalon.lobby.game.outcome.message ?? ''}</p>
 						{avalon.lobby.game.outcome.assassinated && (
 							<p className={styles.assassinationInfo}>
 								{avalon.lobby.game.outcome.assassinated} was assassinated by{' '}
-								{avalon.lobby.game.outcome.roles?.find((r: any) => r.assassin)?.name}
+								{avalon.lobby.game.outcome.roles?.find((r) => r.assassin)?.name}
 							</p>
 						)}
 						<div className={styles.tableContainer}>
 							<MissionSummaryTable
 								game={
+								{
+									...avalon.game,
+									players: avalon.game.players.map((p: string | Player) =>
+										typeof p === 'string'
+											?
+												{
+													uid: p,
+													name: p,
+												}
+											: p,
+									),
+									outcome:
 									{
-										...avalon.game,
-										players: avalon.game.players.map((p: string | Player) =>
-											typeof p === 'string'
-												?
-													{
-														uid: p,
-														name: p,
-													}
-												: p,
-										),
-										outcome:
-										{
-											...avalon.lobby.game.outcome,
-											votes: avalon.game.missionVotes,
-										},
-									} as any
-								}
+										...avalon.lobby.game.outcome,
+										votes: avalon.game.missionVotes,
+									},
+								}}
 							/>
 						</div>
 						<Achievements avalon={avalon} />

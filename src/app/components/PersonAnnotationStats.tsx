@@ -78,11 +78,7 @@ function getTellCellClass(likelihoodRatio: number, confidence: number, suggests:
 	{
 		return isStrong ? styles.tellGoodStrong : styles.tellGoodWeak;
 	}
-	if (suggests === 'evil')
-	{
-		return isStrong ? styles.tellEvilStrong : styles.tellEvilWeak;
-	}
-	return styles.tellNone;
+	return isStrong ? styles.tellEvilStrong : styles.tellEvilWeak;
 }
 
 function AnnotationRow({statistic, personId}: {statistic: PersonAnnotationStatistic; personId: string})
@@ -353,7 +349,7 @@ export function PersonAnnotationStats({profile, personId}: PersonAnnotationStats
 			roleGroups.set(role, existing);
 		}
 	}
-	const sortedRoles = Array.from(roleGroups.keys()).sort();
+	const sortedRoles = Array.from(roleGroups.keys()).toSorted();
 
 	if (annotations.length === 0)
 	{
@@ -393,7 +389,7 @@ export function PersonAnnotationStats({profile, personId}: PersonAnnotationStats
 								</th>
 							</tr>
 							<tr>
-								<th className={styles.headerBehavior} />
+								<th className={styles.headerBehavior} aria-label="Behavior" />
 								<th className={styles.headerSubGood}>Good</th>
 								<th className={styles.headerSubEvil}>Evil</th>
 								<th className={styles.headerSub}>Tell</th>

@@ -48,7 +48,13 @@ The component gracefully handles:
 		{
 			control: 'boolean',
 			description: 'Disable auto-focus on the name input field',
-			defaultValue: true,
+			table:
+			{
+				defaultValue:
+				{
+					summary: 'true',
+				},
+			},
 		},
 	},
 	args:
@@ -83,12 +89,18 @@ const mockAvalonApi =
 	createLobby: async (name: string): Promise<void> =>
 	{
 		console.log('Create lobby called with name:', name);
-		return new Promise<void>((resolve) => setTimeout(resolve, 1000));
+		return new Promise<void>((resolve) =>
+		{
+			setTimeout(resolve, 1000);
+		});
 	},
 	joinLobby: async (name: string, lobby: string): Promise<void> =>
 	{
 		console.log('Join lobby called with name:', name, 'lobby:', lobby);
-		return new Promise<void>((resolve) => setTimeout(resolve, 1000));
+		return new Promise<void>((resolve) =>
+		{
+			setTimeout(resolve, 1000);
+		});
 	},
 };
 
@@ -97,11 +109,11 @@ const mockAvalonApiError =
 	...mockAvalonApi,
 	createLobby: async (): Promise<void> =>
 	{
-		throw new Error('Failed to create lobby');
+		await Promise.reject(new Error('Failed to create lobby'));
 	},
 	joinLobby: async (): Promise<void> =>
 	{
-		throw new Error('Lobby not found');
+		await Promise.reject(new Error('Lobby not found'));
 	},
 };
 

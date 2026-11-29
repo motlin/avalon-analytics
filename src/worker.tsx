@@ -12,9 +12,9 @@ import {playersRoutes} from '@/app/pages/players/routes';
 import {predicateRoutes} from '@/app/pages/predicate/routes';
 import {setupFirestoreRestService} from '@/app/services/firestore-rest';
 
-export default defineApp([
+const app = defineApp([
 	setCommonHeaders(),
-	async () =>
+	() =>
 	{
 		console.log('🔍 Worker env keys:', Object.keys(env));
 		// Note: setupDb() is NOT called here to avoid Prisma WASM loading issues
@@ -31,3 +31,5 @@ export default defineApp([
 		...predicateRoutes,
 	]),
 ]);
+
+export default app;

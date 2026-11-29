@@ -33,6 +33,7 @@ const RoleList: React.FC<RoleListProps> = ({roles, allowSelect = false}) =>
 	{
 		if (allowSelect && roles[index])
 		{
+			// oxlint-disable-next-line react/immutability -- ported from Vue: selection lives on the caller-owned role objects that the lobby reads when starting the game; replacing this needs an onToggle callback from the owner
 			roles[index].selected = !roles[index].selected;
 		}
 	};
@@ -41,13 +42,17 @@ const RoleList: React.FC<RoleListProps> = ({roles, allowSelect = false}) =>
 		<div>
 			<div className={styles.roleList}>
 				{roles.map((role, index) => (
+					// oxlint-disable-next-line react/no-array-index-key -- the list may repeat a role name and selection is tracked by position
 					<div key={index} className={styles.roleItem}>
 						{allowSelect && (
 							<div className={styles.checkboxContainer}>
 								<input
 									type="checkbox"
-									checked={role.selected || false}
-									onChange={() => handleCheckboxChange(index)}
+									checked={role.selected ?? false}
+									onChange={() =>
+									{
+										handleCheckboxChange(index);
+									}}
 									className={styles.checkbox}
 								/>
 							</div>
@@ -60,7 +65,10 @@ const RoleList: React.FC<RoleListProps> = ({roles, allowSelect = false}) =>
 						</div>
 						<button
 							className={styles.infoButton}
-							onClick={() => showRoleInfo(role)}
+							onClick={() =>
+							{
+								showRoleInfo(role);
+							}}
 							aria-label={`Show info for ${role.name}`}
 						>
 							<FontAwesomeIcon icon={faInfoCircle} />
@@ -70,8 +78,22 @@ const RoleList: React.FC<RoleListProps> = ({roles, allowSelect = false}) =>
 			</div>
 
 			{showDialog && selectedRole && (
-				<div className={styles.dialogBackdrop} onClick={() => setShowDialog(false)}>
-					<div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+				<div
+					className={styles.dialogBackdrop}
+					role="presentation"
+					onClick={() =>
+					{
+						setShowDialog(false);
+					}}
+				>
+					<div
+						className={styles.dialog}
+						role="presentation"
+						onClick={(e) =>
+						{
+							e.stopPropagation();
+						}}
+					>
 						<div className={styles.dialogHeader}>
 							<span
 								className={`${styles.dialogIcon} ${selectedRole.team === 'evil' ? styles.iconEvil : ''}`}
@@ -81,7 +103,13 @@ const RoleList: React.FC<RoleListProps> = ({roles, allowSelect = false}) =>
 							<h3>{selectedRole.name}</h3>
 						</div>
 						<div className={styles.dialogContent}>{selectedRole.description}</div>
-						<button className={styles.closeButton} onClick={() => setShowDialog(false)}>
+						<button
+							className={styles.closeButton}
+							onClick={() =>
+							{
+								setShowDialog(false);
+							}}
+						>
 							Close
 						</button>
 					</div>

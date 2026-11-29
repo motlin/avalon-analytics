@@ -24,11 +24,11 @@ interface StatsDisplayProps
 
 const StatsDisplay: React.FC<StatsDisplayProps> = ({stats, globalStats}) =>
 {
-	const games = stats.games || 0;
-	const good = stats.good || 0;
+	const games = stats.games ?? 0;
+	const good = stats.good ?? 0;
 	const evil = games - good;
-	const wins = stats.wins || 0;
-	const goodWins = stats.good_wins || 0;
+	const wins = stats.wins ?? 0;
+	const goodWins = stats.good_wins ?? 0;
 	const evilWins = wins - goodWins;
 
 	const winRate = games ? `${((100 * wins) / games).toFixed(0)}%` : 'N/A';
@@ -45,7 +45,7 @@ const StatsDisplay: React.FC<StatsDisplayProps> = ({stats, globalStats}) =>
 
 	const playtime = (() =>
 	{
-		const playtimeSeconds = stats.playtimeSeconds || 0;
+		const playtimeSeconds = stats.playtimeSeconds ?? 0;
 		const hours = playtimeSeconds / 60 / 60;
 		if (hours > 1)
 		{
@@ -66,7 +66,7 @@ const StatsDisplay: React.FC<StatsDisplayProps> = ({stats, globalStats}) =>
 			<table className={styles.table}>
 				<thead>
 					<tr className={`${styles.statsHeader} ${styles.fontWeightMedium}`}>
-						<td></td>
+						<td aria-label="Statistic"></td>
 						<td>Good</td>
 						<td>Evil</td>
 						<td>Total</td>
@@ -102,7 +102,7 @@ const StatsDisplay: React.FC<StatsDisplayProps> = ({stats, globalStats}) =>
 							<td className={styles.fontWeightMedium}>All Users</td>
 							<td>{globalGoodWinRate}</td>
 							<td>{globalEvilWinRate}</td>
-							<td></td>
+							<td aria-label="No total"></td>
 						</tr>
 					)}
 				</tbody>

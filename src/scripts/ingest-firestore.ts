@@ -19,7 +19,8 @@
 import {execSync} from 'child_process';
 import * as fs from 'fs';
 import {z} from 'zod';
-import type {GameServerId} from '../app/models/gameServer';
+import {type GameServerId, isGameServerId} from '../app/models/gameServer';
+import {convertDocumentToObject, FirestoreListResponseSchema} from '../app/services/firestore-document';
 import {isAgentTestGame} from './agent-test-games';
 import {buildInsertSQL} from './game-sql';
 
@@ -40,7 +41,7 @@ const FIREBASE_API_KEYS: Record<GameServerId, string> =
 	'georgyo-avalon': 'AIzaSyCwhCvO8NbTusBaHmHHnNT7yC0_11UL2RI',
 	'avalon-cool': 'AIzaSyARX8d_fjzy7_wd4JUdFuOyxA9EwTICodc',
 };
-const SERVERS = Object.keys(FIREBASE_API_KEYS) as GameServerId[];
+const SERVERS = Object.keys(FIREBASE_API_KEYS).filter(isGameServerId);
 
 interface Args
 {
@@ -48,37 +49,6 @@ interface Args
 	limit: number | null;
 	batchSize: number;
 	local: boolean;
-}
-
-interface FirestoreValue
-{
-	stringValue?: string;
-	integerValue?: string;
-	doubleValue?: number;
-	booleanValue?: boolean;
-	timestampValue?: string;
-	arrayValue?:
-	{
-		values: FirestoreValue[];
-	};
-	mapValue?:
-	{
-		fields: Record<string, FirestoreValue>;
-	};
-}
-
-interface FirestoreDocument
-{
-	name: string;
-	fields: Record<string, FirestoreValue>;
-	createTime: string;
-	updateTime: string;
-}
-
-interface FirestoreListResponse
-{
-	documents?: FirestoreDocument[];
-	nextPageToken?: string;
 }
 
 function parseArgs(): Args
@@ -117,51 +87,7 @@ function parseArgs(): Args
 	return result;
 }
 
-function convertFirestoreValue(value: FirestoreValue): unknown
-{
-	if (value.stringValue !== undefined) return value.stringValue;
-	if (value.integerValue !== undefined) return parseInt(value.integerValue);
-	if (value.doubleValue !== undefined) return value.doubleValue;
-	if (value.booleanValue !== undefined) return value.booleanValue;
-	if (value.timestampValue !== undefined)
-	{
-		const date = new Date(value.timestampValue);
-		return {
-			_seconds: Math.floor(date.getTime() / 1000),
-			_nanoseconds: (date.getTime() % 1000) * 1000000,
-		};
-	}
-	if (value.arrayValue)
-	{
-		return value.arrayValue.values?.map((v) => convertFirestoreValue(v)) ?? [];
-	}
-	if (value.mapValue)
-	{
-		const result: Record<string, unknown> = {};
-		for (const [key, val] of Object.entries(value.mapValue.fields ?? {}))
-		{
-			result[key] = convertFirestoreValue(val);
-		}
-		return result;
-	}
-	return null;
-}
-
-function convertDocumentToObject(doc: FirestoreDocument): Record<string, unknown>
-{
-	const result: Record<string, unknown> = {};
-	const docId = doc.name.split('/').pop() ?? '';
-	result.id = docId;
-
-	for (const [key, value] of Object.entries(doc.fields ?? {}))
-	{
-		result[key] = convertFirestoreValue(value);
-	}
-
-	return result;
-}
-
-async function getExistingGameIds(local: boolean): Promise<Set<string>>
+function getExistingGameIds(local: boolean): Set<string>
 {
 	const target = local ? 'local' : 'remote';
 	console.log(`Fetching existing game IDs from D1 (${target})...`);
@@ -208,6 +134,21 @@ async function getExistingGameIds(local: boolean): Promise<Set<string>>
 	return existingIds;
 }
 
+async function fetchFirestorePage(
+	url: string,
+	server: GameServerId,
+): Promise<z.infer<typeof FirestoreListResponseSchema>>
+{
+	const response = await fetch(url);
+	if (!response.ok)
+	{
+		const errorText = await response.text();
+		throw new Error(`Firestore API error ${response.status} (${server}): ${errorText}`);
+	}
+
+	return FirestoreListResponseSchema.parse(await response.json());
+}
+
 async function fetchGamesFromFirestore(server: GameServerId, limit: number | null): Promise<Record<string, unknown>[]>
 {
 	const baseUrl = `https://firestore.googleapis.com/v1/projects/${server}/databases/(default)/documents`;
@@ -225,14 +166,8 @@ async function fetchGamesFromFirestore(server: GameServerId, limit: number | nul
 			url += `&pageToken=${encodeURIComponent(pageToken)}`;
 		}
 
-		const response = await fetch(url);
-		if (!response.ok)
-		{
-			const errorText = await response.text();
-			throw new Error(`Firestore API error ${response.status} (${server}): ${errorText}`);
-		}
-
-		const data = (await response.json()) as FirestoreListResponse;
+		// oxlint-disable-next-line no-await-in-loop -- each page's URL needs the nextPageToken from the page before it
+		const data = await fetchFirestorePage(url, server);
 
 		if (data.documents)
 		{
@@ -297,18 +232,20 @@ function executeSQLBatch(statements: string[], dryRun: boolean, local: boolean):
 	fs.unlinkSync(tempFile);
 }
 
+const TimestampSchema = z.object(
+	{
+		_seconds: z.number(),
+		_nanoseconds: z.number().optional(),
+	},
+);
+
 function extractTimeCreated(game: Record<string, unknown>): Date
 {
-	const timeCreated = game.timeCreated as
-		|
-		  {
-				_seconds?: number;
-				_nanoseconds?: number;
-		  }
-		| undefined;
-	if (timeCreated?._seconds !== undefined)
+	const timeCreated = TimestampSchema.safeParse(game.timeCreated);
+	if (timeCreated.success)
 	{
-		return new Date(timeCreated._seconds * 1000 + (timeCreated._nanoseconds ?? 0) / 1000000);
+		const {_seconds: seconds, _nanoseconds: nanoseconds = 0} = timeCreated.data;
+		return new Date(seconds * 1000 + nanoseconds / 1000000);
 	}
 	return new Date();
 }
@@ -322,19 +259,22 @@ async function main()
 		`Options: dryRun=${args.dryRun}, limit=${args.limit ?? 'none'}, batchSize=${args.batchSize}, local=${args.local}`,
 	);
 
-	const existingIds = await getExistingGameIds(args.local);
+	const existingIds = getExistingGameIds(args.local);
 	const newGames: Array<
 	{
 		server: GameServerId;
+		firebaseKey: string;
 		game: Record<string, unknown>;
 	}> = [];
 	let skippedTestGames = 0;
 	for (const server of SERVERS)
 	{
+		// oxlint-disable-next-line no-await-in-loop -- servers are fetched one at a time so each server's progress log stays together
 		const firestoreGames = await fetchGamesFromFirestore(server, args.limit);
 		for (const game of firestoreGames)
 		{
-			if (existingIds.has(game.id as string))
+			const firebaseKey = z.string().parse(game.id);
+			if (existingIds.has(firebaseKey))
 			{
 				continue;
 			}
@@ -346,6 +286,7 @@ async function main()
 			newGames.push(
 				{
 					server,
+					firebaseKey,
 					game,
 				},
 			);
@@ -368,12 +309,12 @@ async function main()
 	{
 		if (interrupted) break;
 
-		const {server, game} = newGames[index];
+		const {server, firebaseKey, game} = newGames[index];
 		statements.push(
 			...buildInsertSQL(
 				{
 					server,
-					firebaseKey: game.id as string,
+					firebaseKey,
 					gameJson: game,
 					createdAt: extractTimeCreated(game),
 				},

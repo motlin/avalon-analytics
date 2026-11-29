@@ -1,10 +1,11 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState} from 'react';
 import {MissionSummaryTable} from './MissionSummaryTable';
 import styles from './Missions.module.css';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faCircle, faCheckCircle, faTimesCircle} from '@fortawesome/free-solid-svg-icons';
 import {faCircle as faCircleRegular} from '@fortawesome/free-regular-svg-icons';
 import type {AvalonData} from './types';
+import type {Player} from '../models/game';
 
 type Mission = AvalonData['game']['missions'][number];
 
@@ -17,6 +18,13 @@ function joinWithAnd(array: string[]): string
 	return arrCopy.join(', ') + ' and ' + lastElement;
 }
 
+function classForMission(mission: Mission): string
+{
+	if (mission.state === 'FAIL') return styles.failMission;
+	if (mission.state === 'SUCCESS') return styles.successMission;
+	return styles.pendingMission;
+}
+
 interface MissionsProps
 {
 	avalon: AvalonData;
@@ -25,27 +33,23 @@ interface MissionsProps
 const Missions: React.FC<MissionsProps> = ({avalon}) =>
 {
 	const [activeMissionTab, setActiveMissionTab] = useState(0);
+	const [followedMissionIdx, setFollowedMissionIdx] = useState<number | undefined>(undefined);
 
 	const isFutureMission = (mission: Mission, idx: number): boolean =>
 	{
 		return idx > 0 && avalon.game.missions[idx - 1].state === 'PENDING';
 	};
 
-	const classForMission = (mission: Mission): string =>
+	// Follow the current mission whenever it changes, including on first render.
+	const currentIdx = avalon.lobby.game.currentMissionIdx;
+	if (followedMissionIdx !== currentIdx)
 	{
-		if (mission.state === 'FAIL') return styles.failMission;
-		if (mission.state === 'SUCCESS') return styles.successMission;
-		return styles.pendingMission;
-	};
-
-	useEffect(() =>
-	{
-		const currentIdx = avalon.lobby.game.currentMissionIdx;
+		setFollowedMissionIdx(currentIdx);
 		if (currentIdx !== undefined && currentIdx >= 0 && currentIdx < 5)
 		{
 			setActiveMissionTab(currentIdx);
 		}
-	}, [avalon.lobby.game.currentMissionIdx]);
+	}
 
 	return (
 		<div className={styles.container}>
@@ -53,9 +57,13 @@ const Missions: React.FC<MissionsProps> = ({avalon}) =>
 				<div className={styles.tabsList}>
 					{avalon.game.missions.map((mission, idx) => (
 						<button
+							// oxlint-disable-next-line react/no-array-index-key -- missions have no id; their position is the mission number
 							key={`missionTab${idx}`}
 							className={`${styles.tab} ${activeMissionTab === idx ? styles.activeTab : ''}`}
-							onClick={() => setActiveMissionTab(idx)}
+							onClick={() =>
+							{
+								setActiveMissionTab(idx);
+							}}
 						>
 							<div className={styles.iconContainer}>
 								{mission.state === 'PENDING' ? (
@@ -111,6 +119,7 @@ const Missions: React.FC<MissionsProps> = ({avalon}) =>
 				<div className={styles.tabContent}>
 					{avalon.game.missions.map((mission, idx) => (
 						<div
+							// oxlint-disable-next-line react/no-array-index-key -- missions have no id; their position is the mission number
 							key={`missionItem${idx}`}
 							className={`${styles.tabPanel} ${activeMissionTab === idx ? styles.activePanel : styles.hiddenPanel}`}
 						>
@@ -142,32 +151,30 @@ const Missions: React.FC<MissionsProps> = ({avalon}) =>
 										</div>
 									)}
 
-									{avalon.game.options?.inGameLog &&
-									mission.proposals &&
-									mission.proposals.length > 0 ? (
+									{avalon.game.options?.inGameLog && mission.proposals.length > 0 ? (
 										<MissionSummaryTable
 											game={
-												{
-													...avalon.game,
-													players: avalon.game.players.map((p) =>
-														typeof p === 'string'
-															?
-																{
-																	uid: p,
-																	name: p,
-																}
-															: p,
-													),
-													missions: [mission],
-													outcome: avalon.game.missionVotes
+											{
+												...avalon.game,
+												players: avalon.game.players.map((p: string | Player) =>
+													typeof p === 'string'
 														?
 															{
-																state: 'IN_PROGRESS',
-																votes: [avalon.game.missionVotes[idx]],
+																uid: p,
+																name: p,
 															}
-														: undefined,
-												} as any
-											}
+														: p,
+												),
+												missions: [mission],
+												outcome: avalon.game.missionVotes
+													?
+														{
+															state: 'IN_PROGRESS',
+															assassinated: undefined,
+															votes: [avalon.game.missionVotes[idx]],
+														}
+													: undefined,
+											}}
 										/>
 									) : null}
 								</div>

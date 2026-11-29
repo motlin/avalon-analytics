@@ -1,6 +1,4 @@
-import type {RequestInfo} from 'rwsdk/worker';
-
-export function HomePage({}: RequestInfo)
+export function HomePage()
 {
 	return (
 		<div

@@ -16,16 +16,19 @@ const GameParticipants: React.FC<GameParticipantsProps> = ({avalon, onSelectedPl
 
 	const tabs = ['Players', 'Roles'];
 
-	const roles = avalon.lobby.game.roles?.map((r) => avalon.config.roleMap[r]) || [];
+	const roles = avalon.lobby.game.roles?.map((r) => avalon.config.roleMap[r]) ?? [];
 
 	return (
 		<div className={styles.gameParticipants}>
 			<div className={styles.tabBar}>
 				{tabs.map((tab, index) => (
 					<button
-						key={index}
+						key={tab}
 						className={`${styles.tab} ${activeTab === index ? styles.activeTab : ''}`}
-						onClick={() => setActiveTab(index)}
+						onClick={() =>
+						{
+							setActiveTab(index);
+						}}
 					>
 						{tab}
 					</button>

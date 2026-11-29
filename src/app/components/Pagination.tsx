@@ -21,7 +21,7 @@ export function Pagination({
 {
 	const buildNextUrl = () =>
 	{
-		const url = new URL(baseUrl, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+		const url = new URL(baseUrl, typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
 		url.searchParams.set('page', (currentPage + 1).toString());
 		if (nextPageToken)
 		{
@@ -36,7 +36,7 @@ export function Pagination({
 		{
 			return previousPageUrl;
 		}
-		const url = new URL(baseUrl, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+		const url = new URL(baseUrl, typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
 		if (currentPage > 2)
 		{
 			url.searchParams.set('page', (currentPage - 1).toString());

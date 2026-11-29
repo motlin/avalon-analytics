@@ -61,7 +61,7 @@ type Story = StoryObj<typeof meta>;
 const mockAvalonLobby =
 {
 	isGameInProgress: false,
-	cancelGame: () =>
+	cancelGame: async () =>
 	{
 		console.log('Cancel game called');
 		return Promise.resolve();
@@ -75,7 +75,7 @@ const mockAvalonLobby =
 const mockAvalonGame =
 {
 	isGameInProgress: true,
-	cancelGame: () =>
+	cancelGame: async () =>
 	{
 		console.log('Cancel game called');
 		return Promise.resolve();

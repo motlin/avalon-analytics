@@ -118,10 +118,10 @@ export async function ExportPage()
 						marginTop: '0.5rem',
 					}}
 				>
-					<li>{exportData?.people.people.length || 0} people</li>
-					<li>{exportData?.people.people.reduce((sum, p) => sum + p.uuids.length, 0) || 0} total UIDs</li>
+					<li>{exportData?.people.people.length ?? 0} people</li>
+					<li>{exportData?.people.people.reduce((sum, p) => sum + p.uuids.length, 0) ?? 0} total UIDs</li>
 					<li>
-						{exportData?.people.people.reduce((sum, p) => sum + p.dateRanges.length, 0) || 0} date ranges
+						{exportData?.people.people.reduce((sum, p) => sum + p.dateRanges.length, 0) ?? 0} date ranges
 					</li>
 				</ul>
 			</div>

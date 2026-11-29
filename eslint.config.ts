@@ -70,6 +70,7 @@ const config: Linter.Config[] = [
 		},
 		plugins:
 		{
+			// oxlint-disable-next-line typescript/no-explicit-any, typescript/no-unsafe-assignment, typescript/no-unsafe-type-assertion -- legacy config pending removal; the plugin's published types do not match ESLint's flat-config Plugin type
 			'@typescript-eslint': tseslint as any,
 		},
 		rules:
@@ -100,6 +101,7 @@ const config: Linter.Config[] = [
 			},
 		},
 	},
+	// oxlint-disable-next-line import/no-named-as-default-member, typescript/no-unsafe-type-assertion -- legacy config pending removal; this is the plugin's documented flat-config usage and its config type differs from Linter.Config
 	...(storybook.configs['flat/recommended'] as Linter.Config[]),
 ];
 

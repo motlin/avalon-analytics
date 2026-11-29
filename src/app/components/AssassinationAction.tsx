@@ -12,7 +12,7 @@ const AssassinationAction: React.FC<AssassinationActionProps> = ({avalon, player
 {
 	const [isAssassinating, setIsAssassinating] = useState(false);
 
-	const isValidSelection = playerList.length === 1 && playerList[0] !== avalon.user?.name;
+	const isValidSelection = playerList.length === 1 && playerList[0] !== avalon.user.name;
 
 	const assassinateButtonText = isValidSelection ? `Assassinate ${playerList[0]}` : 'Select target';
 
@@ -35,11 +35,14 @@ const AssassinationAction: React.FC<AssassinationActionProps> = ({avalon, player
 				<h3 className={styles.title}>Assassination Attempt</h3>
 			</div>
 			<div className={styles.cardContent}>
-				{avalon.lobby?.role?.assassin ? (
+				{avalon.lobby.role?.assassin ? (
 					<button
 						className={styles.assassinateButton}
 						disabled={!isValidSelection || isAssassinating}
-						onClick={handleAssassinate}
+						onClick={() =>
+						{
+							void handleAssassinate();
+						}}
 					>
 						{isAssassinating ? 'Assassinating...' : assassinateButtonText}
 					</button>

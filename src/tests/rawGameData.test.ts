@@ -5,9 +5,7 @@ import {setupDb} from '../db';
 import {suppressExpectedErrors} from './testUtils';
 import gameLogSample from './fixtures/game-log-sample.json';
 
-// ⚠️ Skipped due to upstream Prisma WASM incompatibility with vitest-pool-workers
-// See: https://github.com/cloudflare/workers-sdk/issues/5685
-describe.skip('Raw Game Data', () =>
+describe('Raw Game Data', () =>
 {
 	let db: PrismaClient;
 
@@ -164,7 +162,7 @@ describe.skip('Raw Game Data', () =>
 						},
 					},
 				),
-			).rejects.toThrow();
+			).rejects.toThrow(/unique constraint failed/i);
 		}
 		finally
 		{
