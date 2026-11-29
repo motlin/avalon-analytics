@@ -9,7 +9,8 @@
  *   --local       Use local D1 database instead of remote (default: remote)
  *   --dry-run     Show what would be done without executing
  *
- * Reads people data from avalon-log-scraper config.json5 file.
+ * Reads people data from the avalon-log-scraper config.json5 file named by
+ * $AVALON_PEOPLE_CONFIG.
  */
 
 import {execSync} from 'child_process';
@@ -17,9 +18,10 @@ import * as fs from 'fs';
 import {z} from 'zod';
 import {randomUUID} from 'crypto';
 import JSON5 from 'json5';
+import {requireEnv} from './env';
 
 const DATABASE_NAME = 'avalon-analytics-juicy-tyrannosaurus';
-const CONFIG_PATH = '/Users/craig/projects/avalon-log-scraper/avalon-dropwizard-application/config.json5';
+const CONFIG_PATH = requireEnv('AVALON_PEOPLE_CONFIG', 'path to the avalon-log-scraper config.json5');
 
 interface PersonConfig
 {

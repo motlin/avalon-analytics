@@ -1,8 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-export const LOGS_DIR = '/Users/craig/projects/avalonlogs/logs';
-
 export interface GameLogFile
 {
 	/** File name, `<ISO timestamp>_<game code>`, which is also the game's firebaseKey. */
