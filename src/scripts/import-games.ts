@@ -21,6 +21,7 @@ import * as fs from 'fs';
 import {z} from 'zod';
 import {requireEnv} from './env';
 import {listGameLogFiles, type GameLogFile} from './game-log-files';
+import {buildInsertSQL} from './game-sql';
 
 const LOGS_DIR = requireEnv('AVALON_LOGS_DIR', 'path to the avalonlogs logs directory');
 const DATABASE_NAME = 'avalon-analytics-juicy-tyrannosaurus';
@@ -78,53 +79,10 @@ function parseArgs(): Args
 	return result;
 }
 
-function escapeSQL(str: string): string
-{
-	return str.replace(/'/g, "''");
-}
-
-function extractPlayerUids(game: object): string[]
-{
-	const gameObj = game as
-	{
-		players?: Array<
-		{
-			uid?: string;
-		}>;
-	};
-	if (!Array.isArray(gameObj.players))
-	{
-		return [];
-	}
-	return gameObj.players.map((p) => p.uid).filter((uid): uid is string => typeof uid === 'string');
-}
-
 function getGameFiles(limit: number | null): GameLogFile[]
 {
 	const files = listGameLogFiles(LOGS_DIR);
 	return limit === null ? files : files.slice(0, limit);
-}
-
-function buildInsertSQL(firebaseKey: string, gameJson: object, createdAt: Date): string[]
-{
-	const jsonStr = escapeSQL(JSON.stringify(gameJson));
-	const createdAtStr = createdAt.toISOString();
-	const statements: string[] = [];
-
-	statements.push(
-		`INSERT OR IGNORE INTO "RawGameData" ("firebaseKey", "gameJson", "createdAt") VALUES ('${escapeSQL(firebaseKey)}', '${jsonStr}', '${createdAtStr}');`,
-	);
-
-	const playerUids = extractPlayerUids(gameJson);
-	for (const uid of playerUids)
-	{
-		const id = crypto.randomUUID();
-		statements.push(
-			`INSERT OR IGNORE INTO "PlayerGame" ("id", "playerUid", "firebaseKey", "createdAt") VALUES ('${escapeSQL(id)}', '${escapeSQL(uid)}', '${escapeSQL(firebaseKey)}', '${createdAtStr}');`,
-		);
-	}
-
-	return statements;
 }
 
 function getExistingGameIds(local: boolean): Set<string>
@@ -242,7 +200,7 @@ async function main()
 	{
 		if (interrupted) break;
 
-		const {firebaseKey, filePath} = files[index];
+		const {server, firebaseKey, filePath} = files[index];
 
 		try
 		{
@@ -254,7 +212,16 @@ async function main()
 
 			gameJson.id = firebaseKey;
 
-			statements.push(...buildInsertSQL(firebaseKey, gameJson, createdAt));
+			statements.push(
+				...buildInsertSQL(
+					{
+						server,
+						firebaseKey,
+						gameJson,
+						createdAt,
+					},
+				),
+			);
 			successCount++;
 		}
 		catch (error)

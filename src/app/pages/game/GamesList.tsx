@@ -4,6 +4,7 @@ import {Breadcrumb} from '../../components/Breadcrumb';
 import {LocalTimestamp} from '../../components/LocalTimestamp';
 import {Pagination} from '../../components/Pagination';
 import {type Game, GameSchema} from '../../models/game';
+import {gameServerSite} from '../../models/gameServer';
 import {getPersonService} from '../../services/person';
 import {db, setupDb} from '@/db';
 import styles from './GamesList.module.css';
@@ -66,7 +67,11 @@ export async function GamesList({request}: RequestInfo)
 	}
 
 	// Otherwise show all games
-	let games: Game[] = [];
+	const games: Array<
+	{
+		game: Game;
+		server: string;
+	}> = [];
 	let error: string | null = null;
 	let totalGames = 0;
 
@@ -95,7 +100,12 @@ export async function GamesList({request}: RequestInfo)
 			const parsed = GameSchema.safeParse(gameData);
 			if (parsed.success)
 			{
-				games.push(parsed.data);
+				games.push(
+					{
+						game: parsed.data,
+						server: rawGame.server,
+					},
+				);
 			}
 		}
 	}
@@ -131,7 +141,7 @@ export async function GamesList({request}: RequestInfo)
 				) : (
 					<>
 						<div className={styles.gameList}>
-							{games.map((game) =>
+							{games.map(({game, server}) =>
 							{
 								const playerNames = game.players.map((p) => p.name).join(', ');
 								const playerCount = game.players.length;
@@ -142,6 +152,7 @@ export async function GamesList({request}: RequestInfo)
 										<div className={styles.gameCardHeader}>
 											<span className={styles.dateText}>{dateString}</span>
 											<span className={styles.timeText}>{timeString}</span>
+											<span className={styles.serverText}>{gameServerSite(server)}</span>
 										</div>
 										<div className={styles.gameCardContent}>
 											<div className={styles.playerInfo}>

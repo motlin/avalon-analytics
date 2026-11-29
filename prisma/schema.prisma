@@ -44,6 +44,7 @@ model GameIngestionState {
 
 model RawGameData {
   firebaseKey      String                 @id
+  server           String                 @default("georgyo-avalon")
   gameJson         Json
   createdAt        DateTime
   playerGames      PlayerGame[]
