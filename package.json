@@ -8,11 +8,11 @@
 	"packageManager": "pnpm@10.13.1",
 	"scripts": {
 		"prebuild": "prisma generate && mkdir -p .wrangler/state/v3/d1",
-		"build": "vite build",
+		"build": "vp build",
 		"postbuild": "cp ./dist/client/assets/query_engine_bg*.wasm dist/worker/assets/ 2>/dev/null || true && cp ./dist/worker/assets/index.css dist/client/assets/worker-entry.css 2>/dev/null || true; tsx src/scripts/verify-build.ts",
-		"dev": "vite dev",
+		"dev": "vp dev",
 		"dev:init": "rw-scripts dev-init",
-		"preview": "vite preview",
+		"preview": "vp preview",
 		"worker:run": "rw-scripts worker-run",
 		"clean": "rm -rf dist .wrangler node_modules/.vite node_modules/.cache",
 		"release": "rw-scripts ensure-deploy-env && pnpm run clean && pnpm run build && wrangler deploy",
@@ -30,10 +30,10 @@
 		"format": "oxfmt-next-line",
 		"format:ci": "oxfmt-next-line --check",
 		"typecheck:ci": "tsc --noEmit",
-		"test": "vitest",
-		"test:run": "vitest run",
+		"test": "vp test",
+		"test:run": "vp test run",
 		"storybook": "storybook dev -p 6006",
-		"storybook:test": "vitest run --config vitest.storybook.config.ts",
+		"storybook:test": "vp test run --config vitest.storybook.config.ts",
 		"build-storybook": "storybook build"
 	},
 	"dependencies": {
@@ -83,8 +83,7 @@
 		"@types/react-dom": "19.2.7",
 		"@typescript-eslint/eslint-plugin": "^8.59.2",
 		"@typescript-eslint/parser": "^8.59.2",
-		"@vitest/browser": "^4.1.12",
-		"@vitest/browser-playwright": "^4.1.12",
+		"@vitest/browser-playwright": "catalog:",
 		"autoprefixer": "^10.5.0",
 		"eslint": "^10.3.0",
 		"eslint-plugin-storybook": "^10.3.6",
@@ -98,9 +97,9 @@
 		"tsx": "^4.21.0",
 		"typescript": "^6.0.3",
 		"vibe-rules": "^0.3.91",
-		"vite": "8.0.16",
+		"vite": "catalog:",
 		"vite-plus": "catalog:",
-		"vitest": "^4.1.12",
+		"vitest": "catalog:",
 		"wrangler": "4.129.0"
 	}
 }

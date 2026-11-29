@@ -1,4 +1,4 @@
-import {beforeAll} from 'vitest';
+import {beforeAll} from 'vite-plus/test';
 import {setProjectAnnotations} from '@storybook/react';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';

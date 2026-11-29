@@ -2,7 +2,7 @@
  * Unit tests for statistical functions used in annotation analysis
  */
 
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it} from 'vite-plus/test';
 import {calculateZScore, empiricalBayesEstimate, wilsonScoreInterval, zScoreToPercentile} from './statisticalFunctions';
 
 // ============================================================================

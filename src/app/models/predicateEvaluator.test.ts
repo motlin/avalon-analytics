@@ -2,7 +2,7 @@
  * Unit tests for predicate evaluation with opportunity tracking
  */
 
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it} from 'vite-plus/test';
 import type {Game, Mission} from './game';
 import type {PredicateEvaluationResult} from './predicateEvaluator';
 import {aggregateResultsByPlayerAndPredicate, evaluateGamePredicates, getAllResults} from './predicateEvaluator';

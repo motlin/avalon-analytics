@@ -2,14 +2,24 @@ packages:
     - '.'
 catalog:
     vite-plus: 1.1.0
+    vite: npm:@voidzero-dev/vite-plus-core@1.1.0
+    vitest: 5.0.3
+    '@vitest/browser-playwright': 5.0.3
 overrides:
     '@typescript-eslint/utils': '^8.57.0'
     # rwsdk accepts plugin-react 5.1 or 6.0, and only 6.0 supports Vite 8.
     'rwsdk>@vitejs/plugin-react': '~6.0.5'
+    vite@*: 'catalog:'
+    vitest@*: 'catalog:'
 peerDependencyRules:
     allowedVersions:
         # tsconfck is unmaintained and only declares TypeScript 5; rwsdk pulls it in through vite-tsconfig-paths.
         'tsconfck>typescript': '6'
+        vite: '*'
+        vitest: '*'
+    allowAny:
+        - vite
+        - vitest
 allowBuilds:
     '@firebase/util': false
     '@prisma/client': true
