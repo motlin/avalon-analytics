@@ -17,7 +17,7 @@
 	"experimentalOperatorPosition": "end",
 	"overrides": [
 		{
-			"files": ["pnpm-workspace.yaml"],
+			"files": ["pnpm-workspace.yaml", ".github/workflows/merge-group.yml"],
 			"options":
 			{
 				"useTabs": false,
