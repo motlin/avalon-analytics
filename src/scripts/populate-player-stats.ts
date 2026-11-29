@@ -14,9 +14,8 @@
  * By default, this script performs incremental updates - only processing new games
  * since the last run. Use --full to recompute all statistics from scratch.
  *
- * Remote execution reliability:
- *   - Uses retry logic with exponential backoff for failed batches
- *   - Use --resume=N to continue from a specific batch after network failures
+ * A failed batch stops the run. Fix the cause, then use --resume=N to continue
+ * from that batch.
  */
 
 import {execSync} from 'child_process';
@@ -27,12 +26,11 @@ import type {Game} from '../app/models/game';
 import {GameSchema} from '../app/models/game';
 import type {Alignment} from '../app/models/predicateEvaluator';
 import {analyzeGameForAnnotationStats} from '../app/models/gameAnnotationStats';
+import {secondaryAccountUids} from './person-accounts';
 import {type VotedMission, countProposalVotes} from '../app/models/voteApproval';
 
 const DATABASE_NAME = 'avalon-analytics-juicy-tyrannosaurus';
 const BATCH_SIZE = 1000;
-const MAX_RETRIES = 3;
-const INITIAL_RETRY_DELAY_MS = 1000;
 
 interface Args
 {
@@ -469,14 +467,6 @@ function parseArgs(): Args
 	return result;
 }
 
-async function sleep(milliseconds: number): Promise<void>
-{
-	return new Promise((resolve) =>
-	{
-		setTimeout(resolve, milliseconds);
-	});
-}
-
 function escapeSQL(str: string): string
 {
 	return str.replace(/'/g, "''");
@@ -552,12 +542,7 @@ function executeQuery<T>(sql: string, local: boolean, rowSchema: z.ZodType<T>): 
 	return parsed.flatMap((result) => result.results);
 }
 
-async function executeSQLBatchWithRetry(
-	statements: string[],
-	dryRun: boolean,
-	local: boolean,
-	batchNumber: number,
-): Promise<void>
+function executeSQLBatch(statements: string[], dryRun: boolean, local: boolean, batchNumber: number): void
 {
 	const sql = statements.join('\n');
 
@@ -572,49 +557,28 @@ async function executeSQLBatchWithRetry(
 	fs.writeFileSync(tempFile, sql);
 
 	const locationFlag = local ? '--local' : '--remote';
-	let lastError: unknown = null;
-
-	for (let attempt = 1; attempt <= MAX_RETRIES; attempt++)
-	{
-		try
-		{
-			execSync(
-				`npx wrangler d1 execute ${DATABASE_NAME} ${locationFlag} --yes --file="${tempFile}"`,
-				{
-					stdio: 'inherit',
-				},
-			);
-			fs.unlinkSync(tempFile);
-			return;
-		}
-		catch (error)
-		{
-			lastError = error;
-			if (attempt < MAX_RETRIES)
-			{
-				const delayMs = INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt - 1);
-				console.log(
-					`⚠️  Batch ${batchNumber} failed (attempt ${attempt}/${MAX_RETRIES}). Retrying in ${delayMs}ms...`,
-				);
-				// oxlint-disable-next-line no-await-in-loop -- the backoff delay has to elapse before the next attempt starts
-				await sleep(delayMs);
-			}
-		}
-	}
-
-	// Clean up temp file before throwing
 	try
+	{
+		execSync(
+			`npx wrangler d1 execute ${DATABASE_NAME} ${locationFlag} --yes --file="${tempFile}"`,
+			{
+				stdio: 'inherit',
+			},
+		);
+	}
+	catch (error)
+	{
+		throw new Error(
+			`Batch ${batchNumber} failed. Fix the cause, then use --resume=${batchNumber} to continue from this batch. Error: ${error instanceof Error ? error.message : String(error)}`,
+			{
+				cause: error,
+			},
+		);
+	}
+	finally
 	{
 		fs.unlinkSync(tempFile);
 	}
-	catch
-	{
-		// Ignore cleanup errors
-	}
-
-	throw new Error(
-		`Batch ${batchNumber} failed after ${MAX_RETRIES} attempts. Use --resume=${batchNumber} to retry from this batch. Error: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
-	);
 }
 
 function getPersonMappings(local: boolean):
@@ -1144,11 +1108,20 @@ function calculatePersonAnnotationStats(
 		// Analyze the game for annotation stats
 		const gameStats = analyzeGameForAnnotationStats(game);
 
+		// A person seated under two accounts counts once, like calculatePersonStats.
+		const skippedUids = secondaryAccountUids(
+			game.players.map((player) => player.uid),
+			uidToPersonId,
+			personIdToUids,
+		);
+
 		// Aggregate by person (map UID -> personId)
 		for (const [predicateName, playerMap] of gameStats)
 		{
 			for (const [playerUid, stats] of playerMap)
 			{
+				if (skippedUids.has(playerUid)) continue;
+
 				// Look up personId for this UID
 				const personId = uidToPersonId.get(playerUid);
 				if (!personId) continue;
@@ -2028,7 +2001,7 @@ function getRawGamesForKeys(
 	return rawGames;
 }
 
-async function runFullRecomputation(args: Args): Promise<void>
+function runFullRecomputation(args: Args): void
 {
 	const isResuming = args.resumeFromBatch !== null;
 	console.log(
@@ -2113,8 +2086,7 @@ async function runFullRecomputation(args: Args): Promise<void>
 		const batchNumber = Math.floor(i / BATCH_SIZE) + 1;
 		const batch = allStatements.slice(i, i + BATCH_SIZE);
 		console.log(`Executing batch ${batchNumber}/${totalBatches} (${batch.length} statements)...`);
-		// oxlint-disable-next-line no-await-in-loop -- batches run in order, one wrangler process at a time, so --resume=N can skip the ones already applied
-		await executeSQLBatchWithRetry(batch, args.dryRun, args.local, batchNumber);
+		executeSQLBatch(batch, args.dryRun, args.local, batchNumber);
 	}
 	console.log(`⏱️  Executed SQL in ${Date.now() - execStart}ms`);
 
@@ -2125,7 +2097,7 @@ async function runFullRecomputation(args: Args): Promise<void>
 	console.log(`   ${annotationCount} annotation predicate entries`);
 }
 
-async function runIncrementalUpdate(args: Args): Promise<void>
+function runIncrementalUpdate(args: Args): void
 {
 	console.log('Running INCREMENTAL statistics update...');
 	const startTime = Date.now();
@@ -2220,15 +2192,14 @@ async function runIncrementalUpdate(args: Args): Promise<void>
 		`Generated ${allStatements.length} SQL statements (${playerStatements.length} player, ${personStatements.length} person, ${annotationStatements.length} annotation) in ${totalBatches} batches`,
 	);
 
-	// Execute in batches with retry logic
+	// Execute in batches
 	const execStart = Date.now();
 	for (let i = 0; i < allStatements.length; i += BATCH_SIZE)
 	{
 		const batchNumber = Math.floor(i / BATCH_SIZE) + 1;
 		const batch = allStatements.slice(i, i + BATCH_SIZE);
 		console.log(`Executing batch ${batchNumber}/${totalBatches} (${batch.length} statements)...`);
-		// oxlint-disable-next-line no-await-in-loop -- batches run in order, one wrangler process at a time, so --resume=N can skip the ones already applied
-		await executeSQLBatchWithRetry(batch, args.dryRun, args.local, batchNumber);
+		executeSQLBatch(batch, args.dryRun, args.local, batchNumber);
 	}
 	console.log(`⏱️  Executed SQL in ${Date.now() - execStart}ms`);
 
@@ -2240,7 +2211,7 @@ async function runIncrementalUpdate(args: Args): Promise<void>
 	console.log(`   ${annotationCount} annotation predicate entries updated`);
 }
 
-async function main()
+function main(): void
 {
 	const args = parseArgs();
 	const target = args.local ? 'local' : 'remote';
@@ -2264,12 +2235,12 @@ async function main()
 
 	if (args.full)
 	{
-		await runFullRecomputation(args);
+		runFullRecomputation(args);
 	}
 	else
 	{
-		await runIncrementalUpdate(args);
+		runIncrementalUpdate(args);
 	}
 }
 
-main().catch(console.error);
+main();
