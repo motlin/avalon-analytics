@@ -4,6 +4,8 @@ import {cloudflare} from '@cloudflare/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 
+process.title = 'avalon-analytics';
+
 export default defineConfig(
 	{
 		plugins: [
