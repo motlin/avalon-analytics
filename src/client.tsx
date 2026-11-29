@@ -7,6 +7,7 @@ import '@fortawesome/fontawesome-svg-core/styles.css';
 // the server, so their CSS module imports don't trigger client-side injection.
 // See: https://github.com/redwoodjs/sdk/issues/617
 import '@/app/components/Achievements.module.css';
+import '@/app/components/ApprovalWinChart.module.css';
 import '@/app/components/AssassinationAction.module.css';
 import '@/app/components/CombinedAnnotatedTable.module.css';
 import '@/app/components/EndGameEventHandler.module.css';
