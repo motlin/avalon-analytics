@@ -1,6 +1,8 @@
 import {env} from 'cloudflare:workers';
 import type {RequestInfo} from 'rwsdk/worker';
+import {ApprovalWinChart} from '../../components/ApprovalWinChart';
 import {Breadcrumb} from '../../components/Breadcrumb';
+import {type ApprovalWinRegression, regressApprovalAgainstWins} from '../../models/voteApproval';
 import {db, setupDb} from '@/db';
 import styles from './PlayersPage.module.css';
 
@@ -18,6 +20,8 @@ interface PlayerStatsRow
 }
 
 const PLAYERS_PER_PAGE = 100;
+/** Below this many games a player's win rate is mostly noise, so they stay off the approval chart. */
+const MINIMUM_GAMES_FOR_APPROVAL_CHART = 50;
 
 function formatWinRate(wins: number, games: number): string
 {
@@ -35,6 +39,11 @@ export async function PlayersPage({request}: RequestInfo)
 	let playerStats: PlayerStatsRow[] = [];
 	let totalPlayers = 0;
 	let totalGames = 0;
+	let approvalWinRegression: ApprovalWinRegression =
+	{
+		points: [],
+		trendLine: null,
+	};
 	let error: string | null = null;
 
 	try
@@ -57,6 +66,20 @@ export async function PlayersPage({request}: RequestInfo)
 				skip,
 				take: PLAYERS_PER_PAGE,
 			},
+		);
+
+		approvalWinRegression = regressApprovalAgainstWins(
+			await db.playerStats.findMany(
+				{
+					where:
+					{
+						gamesPlayed:
+						{
+							gte: MINIMUM_GAMES_FOR_APPROVAL_CHART,
+						},
+					},
+				},
+			),
 		);
 
 		playerStats = stats.map((s) => (
@@ -106,6 +129,7 @@ export async function PlayersPage({request}: RequestInfo)
 				</p>
 			</div>
 			<div className={styles.content}>
+				<ApprovalWinChart regression={approvalWinRegression} minimumGames={MINIMUM_GAMES_FOR_APPROVAL_CHART} />
 				{playerStats.length === 0 ? (
 					<p className={styles.noPlayers}>No players found</p>
 				) : (

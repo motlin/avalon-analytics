@@ -27,6 +27,7 @@ import type {Game} from '../app/models/game';
 import {GameSchema} from '../app/models/game';
 import type {Alignment} from '../app/models/predicateEvaluator';
 import {analyzeGameForAnnotationStats} from '../app/models/gameAnnotationStats';
+import {type VotedMission, countProposalVotes} from '../app/models/voteApproval';
 
 const DATABASE_NAME = 'avalon-analytics-juicy-tyrannosaurus';
 const BATCH_SIZE = 1000;
@@ -122,6 +123,8 @@ interface FullStats
 	goodWins: number;
 	evilGames: number;
 	evilWins: number;
+	proposalVotes: number;
+	proposalApprovals: number;
 	roleStats: Map<string, RoleStats>;
 	yearlyStats: Map<number, YearlyStats>;
 	lossReasons: LossReasons;
@@ -195,6 +198,7 @@ interface GameData
 	id: string;
 	players: GamePlayer[];
 	outcome?: GameOutcome;
+	missions: VotedMission[];
 	timeCreated: Date;
 }
 
@@ -277,6 +281,8 @@ function createEmptyStats(name: string, isMapped: boolean): FullStats
 		goodWins: 0,
 		evilGames: 0,
 		evilWins: 0,
+		proposalVotes: 0,
+		proposalApprovals: 0,
 		roleStats: new Map(),
 		yearlyStats: new Map(),
 		lossReasons:
@@ -615,6 +621,7 @@ async function getAllGames(local: boolean): Promise<GameData[]>
 						id: raw.firebaseKey,
 						players: parsed.players,
 						outcome: parsed.outcome,
+						missions: parsed.missions,
 						timeCreated: new Date(raw.createdAt),
 					};
 					games.push(normalizeGameData(game));
@@ -703,6 +710,7 @@ async function getGamesSince(local: boolean, since: Date): Promise<GameData[]>
 						id: raw.firebaseKey,
 						players: parsed.players,
 						outcome: parsed.outcome,
+						missions: parsed.missions,
 						timeCreated: new Date(raw.createdAt),
 					};
 					games.push(normalizeGameData(game));
@@ -771,6 +779,10 @@ function processGameForStats(game: GameData, playerUid: string, stats: FullStats
 	{
 		stats.wins++;
 	}
+
+	const proposalVoteCounts = countProposalVotes(game.missions, player.name);
+	stats.proposalVotes += proposalVoteCounts.proposalVotes;
+	stats.proposalApprovals += proposalVoteCounts.proposalApprovals;
 
 	// Alignment stats
 	if (isEvil)
@@ -1515,7 +1527,7 @@ function buildPlayerInsertStatements(statsMap: Map<string, FullStats>, now: stri
 	{
 		// Base stats
 		statements.push(
-			`INSERT INTO PlayerStats (uid, name, isMapped, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, createdAt, updatedAt) VALUES ('${escapeSQL(uid)}', '${escapeSQL(stats.name)}', ${stats.isMapped ? 1 : 0}, ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, '${now}', '${now}');`,
+			`INSERT INTO PlayerStats (uid, name, isMapped, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, proposalVotes, proposalApprovals, createdAt, updatedAt) VALUES ('${escapeSQL(uid)}', '${escapeSQL(stats.name)}', ${stats.isMapped ? 1 : 0}, ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, ${stats.proposalVotes}, ${stats.proposalApprovals}, '${now}', '${now}');`,
 		);
 
 		// Role stats (for all roles, including ones with 0 games)
@@ -1569,7 +1581,7 @@ function buildPlayerInsertStatementsWithoutDelete(statsMap: Map<string, FullStat
 	{
 		// Base stats (use INSERT OR REPLACE to handle duplicates from previous run)
 		statements.push(
-			`INSERT OR REPLACE INTO PlayerStats (uid, name, isMapped, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, createdAt, updatedAt) VALUES ('${escapeSQL(uid)}', '${escapeSQL(stats.name)}', ${stats.isMapped ? 1 : 0}, ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, '${now}', '${now}');`,
+			`INSERT OR REPLACE INTO PlayerStats (uid, name, isMapped, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, proposalVotes, proposalApprovals, createdAt, updatedAt) VALUES ('${escapeSQL(uid)}', '${escapeSQL(stats.name)}', ${stats.isMapped ? 1 : 0}, ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, ${stats.proposalVotes}, ${stats.proposalApprovals}, '${now}', '${now}');`,
 		);
 
 		// Role stats (for all roles, including ones with 0 games)
@@ -1626,7 +1638,7 @@ function buildPlayerUpsertStatements(statsMap: Map<string, FullStats>, now: stri
 
 		// Base stats
 		statements.push(
-			`INSERT INTO PlayerStats (uid, name, isMapped, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, createdAt, updatedAt) VALUES ('${escapeSQL(uid)}', '${escapeSQL(stats.name)}', ${stats.isMapped ? 1 : 0}, ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, '${now}', '${now}');`,
+			`INSERT INTO PlayerStats (uid, name, isMapped, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, proposalVotes, proposalApprovals, createdAt, updatedAt) VALUES ('${escapeSQL(uid)}', '${escapeSQL(stats.name)}', ${stats.isMapped ? 1 : 0}, ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, ${stats.proposalVotes}, ${stats.proposalApprovals}, '${now}', '${now}');`,
 		);
 
 		// Role stats (for all roles, including ones with 0 games)
@@ -1687,7 +1699,7 @@ function buildPersonInsertStatements(statsMap: Map<string, FullStats>, now: stri
 	{
 		// Base stats
 		statements.push(
-			`INSERT INTO PersonStats (personId, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, createdAt, updatedAt) VALUES ('${escapeSQL(personId)}', ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, '${now}', '${now}');`,
+			`INSERT INTO PersonStats (personId, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, proposalVotes, proposalApprovals, createdAt, updatedAt) VALUES ('${escapeSQL(personId)}', ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, ${stats.proposalVotes}, ${stats.proposalApprovals}, '${now}', '${now}');`,
 		);
 
 		// Role stats
@@ -1741,7 +1753,7 @@ function buildPersonInsertStatementsWithoutDelete(statsMap: Map<string, FullStat
 	{
 		// Base stats (use INSERT OR REPLACE to handle duplicates from previous run)
 		statements.push(
-			`INSERT OR REPLACE INTO PersonStats (personId, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, createdAt, updatedAt) VALUES ('${escapeSQL(personId)}', ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, '${now}', '${now}');`,
+			`INSERT OR REPLACE INTO PersonStats (personId, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, proposalVotes, proposalApprovals, createdAt, updatedAt) VALUES ('${escapeSQL(personId)}', ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, ${stats.proposalVotes}, ${stats.proposalApprovals}, '${now}', '${now}');`,
 		);
 
 		// Role stats
@@ -1797,7 +1809,7 @@ function buildPersonUpsertStatements(statsMap: Map<string, FullStats>, now: stri
 
 		// Base stats
 		statements.push(
-			`INSERT INTO PersonStats (personId, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, createdAt, updatedAt) VALUES ('${escapeSQL(personId)}', ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, '${now}', '${now}');`,
+			`INSERT INTO PersonStats (personId, gamesPlayed, wins, goodGames, goodWins, evilGames, evilWins, proposalVotes, proposalApprovals, createdAt, updatedAt) VALUES ('${escapeSQL(personId)}', ${stats.gamesPlayed}, ${stats.wins}, ${stats.goodGames}, ${stats.goodWins}, ${stats.evilGames}, ${stats.evilWins}, ${stats.proposalVotes}, ${stats.proposalApprovals}, '${now}', '${now}');`,
 		);
 
 		// Role stats
@@ -1905,6 +1917,7 @@ async function getAllGamesForUids(local: boolean, uids: Set<string>): Promise<Ga
 							id: raw.firebaseKey,
 							players: parsed.players,
 							outcome: parsed.outcome,
+							missions: parsed.missions,
 							timeCreated: new Date(raw.createdAt),
 						},
 					);

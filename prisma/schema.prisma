@@ -97,6 +97,8 @@ model PlayerStats {
   goodWins    Int
   evilGames   Int
   evilWins    Int
+  proposalVotes     Int @default(0)
+  proposalApprovals Int @default(0)
   createdAt   DateTime
   updatedAt   DateTime
 
@@ -185,6 +187,8 @@ model PersonStats {
   goodWins    Int
   evilGames   Int
   evilWins    Int
+  proposalVotes     Int @default(0)
+  proposalApprovals Int @default(0)
   createdAt   DateTime
   updatedAt   DateTime
 
