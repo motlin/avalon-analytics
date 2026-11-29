@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import Missions from './Missions';
+import type {AvalonApi} from './types';
 
 const meta: Meta<typeof Missions> =
 {
@@ -61,18 +62,19 @@ const createTeamWithJoinMethod = (
 	joinWithAnd: () => string;
 } =>
 {
-	const team = players as string[] &
-	{
-		joinWithAnd: () => string;
-	};
-	team.joinWithAnd = () =>
+	const joinWithAnd = () =>
 	{
 		if (players.length === 0) return '';
 		if (players.length === 1) return players[0];
 		if (players.length === 2) return `${players[0]} and ${players[1]}`;
 		return `${players.slice(0, -1).join(', ')} and ${players[players.length - 1]}`;
 	};
-	return team;
+	return Object.assign(
+		players,
+		{
+			joinWithAnd,
+		},
+	);
 };
 
 const mockTeam = createTeamWithJoinMethod(['CRAIGM', 'ZEHUA', 'VINAY']);
@@ -227,6 +229,7 @@ const realGameMissions = [
 		failsRequired: 1,
 		numFails: 1,
 		team: createTeamWithJoinMethod(['LUKEE', 'KEN', 'VINAY']),
+		votes: [],
 		evilOnTeam: ['VINAY'],
 		proposals: [
 			{
@@ -249,6 +252,7 @@ const realGameMissions = [
 		failsRequired: 1,
 		numFails: 0,
 		team: createTeamWithJoinMethod(['TIFANY', 'ROB', 'ZEHUA', 'CRAIGM']),
+		votes: [],
 		evilOnTeam: [],
 		proposals: [
 			{
@@ -265,6 +269,7 @@ const realGameMissions = [
 		failsRequired: 1,
 		numFails: 0,
 		team: createTeamWithJoinMethod([]),
+		votes: [],
 		evilOnTeam: [],
 		proposals: [],
 	},
@@ -274,6 +279,7 @@ const realGameMissions = [
 		failsRequired: 2,
 		numFails: 0,
 		team: createTeamWithJoinMethod([]),
+		votes: [],
 		evilOnTeam: [],
 		proposals: [],
 	},
@@ -283,6 +289,7 @@ const realGameMissions = [
 		failsRequired: 1,
 		numFails: 0,
 		team: createTeamWithJoinMethod([]),
+		votes: [],
 		evilOnTeam: [],
 		proposals: [],
 	},
@@ -339,7 +346,7 @@ const realGame =
 	},
 };
 
-const realGameData =
+const realGameData: AvalonApi =
 {
 	game: realGame,
 	user:
@@ -396,7 +403,7 @@ export const RealGameData: Story =
 {
 	args:
 	{
-		avalon: realGameData as any,
+		avalon: realGameData,
 	},
 	parameters:
 	{

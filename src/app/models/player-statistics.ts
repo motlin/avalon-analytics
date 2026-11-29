@@ -30,6 +30,11 @@ export type RoleName =
 	| 'EVIL MINION'
 	| 'ASSASSIN';
 
+function isRoleName(role: string): role is RoleName
+{
+	return role in ROLE_INFO;
+}
+
 /**
  * Role display information
  */
@@ -256,8 +261,8 @@ function transformDbStatsToPersonStatistics(
 
 	for (const rs of dbStats.roleStats)
 	{
-		const roleName = rs.role as RoleName;
-		if (roleName in roleStats)
+		const roleName = rs.role;
+		if (isRoleName(roleName))
 		{
 			roleStats[roleName] =
 			{
@@ -289,7 +294,7 @@ function transformDbStatsToPersonStatistics(
 			evilWins: ys.evilWins,
 			evilWinRate: ys.evilGames > 0 ? (ys.evilWins / ys.evilGames) * 100 : 0,
 		}))
-		.sort((a, b) => b.year - a.year);
+		.toSorted((a, b) => b.year - a.year);
 
 	return {
 		primaryUid: primaryId,

@@ -65,7 +65,7 @@ const GameOptionsSchema = z
 			enableLadyOfTheLake: z.boolean().optional(),
 		},
 	)
-	.passthrough();
+	.loose();
 
 const FirestoreTimestampSchema = z
 	.object(
@@ -85,14 +85,9 @@ const FirestoreTimestampSchema = z
 	)
 	.transform((val) =>
 	{
-		if (val.value)
-		{
-			return new Date(val.value._seconds * 1000 + val.value._nanoseconds / 1000000);
-		}
-		else
-		{
-			return new Date(val._seconds! * 1000 + val._nanoseconds! / 1000000);
-		}
+		// A timestamp with neither shape has always parsed to an Invalid Date rather than failing validation.
+		const {_seconds: seconds = Number.NaN, _nanoseconds: nanoseconds = Number.NaN} = val.value ?? val;
+		return new Date(seconds * 1000 + nanoseconds / 1000000);
 	});
 
 export const GameSchema = z
@@ -108,7 +103,7 @@ export const GameSchema = z
 			__collections__: z.record(z.string(), z.any()).optional(),
 		},
 	)
-	.passthrough();
+	.loose();
 
 export type Game = z.infer<typeof GameSchema>;
 
@@ -123,6 +118,6 @@ export const StatsSchema = z
 			lastUpdated: FirestoreTimestampSchema,
 		},
 	)
-	.passthrough();
+	.loose();
 
 export type Stats = z.infer<typeof StatsSchema>;

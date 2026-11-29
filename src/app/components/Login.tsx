@@ -36,6 +36,15 @@ interface LoginProps
 	disableAutoFocus?: boolean;
 }
 
+function setInputWidth(fieldRef: React.RefObject<HTMLInputElement | null>)
+{
+	const size = 20;
+	if (fieldRef.current)
+	{
+		fieldRef.current.setAttribute('size', size.toString());
+	}
+}
+
 const Login: React.FC<LoginProps> = ({avalon, disableAutoFocus = false}) =>
 {
 	const [name, setName] = useState<string>(avalon.user ? avalon.user.name : '');
@@ -52,7 +61,7 @@ const Login: React.FC<LoginProps> = ({avalon, disableAutoFocus = false}) =>
 	useEffect(() =>
 	{
 		setInputWidth(nameTextFieldRef);
-		document.title = 'Avalon - ' + (name ? name : avalon.user?.email || '');
+		document.title = 'Avalon - ' + (name ? name : (avalon.user?.email ?? ''));
 	}, [name, avalon.user?.email]);
 
 	useEffect(() =>
@@ -68,22 +77,21 @@ const Login: React.FC<LoginProps> = ({avalon, disableAutoFocus = false}) =>
 		}
 	}, [showLobbyInput, disableAutoFocus]);
 
-	const setInputWidth = (fieldRef: React.RefObject<HTMLInputElement | null>) =>
-	{
-		const size = 20;
-		if (fieldRef.current)
-		{
-			fieldRef.current.setAttribute('size', size.toString());
-		}
-	};
-
 	const genericLogin = (
 		loadingStateSetter: React.Dispatch<React.SetStateAction<boolean>>,
 		loginPromise: Promise<void>,
 	) =>
 	{
 		loadingStateSetter(true);
-		loginPromise.catch((err: Error) => showErrorMessage(err.message)).finally(() => loadingStateSetter(false));
+		loginPromise
+			.catch((err: unknown) =>
+			{
+				showErrorMessage(err instanceof Error ? err.message : String(err));
+			})
+			.finally(() =>
+			{
+				loadingStateSetter(false);
+			});
 	};
 
 	const createLobby = () =>
@@ -132,33 +140,7 @@ const Login: React.FC<LoginProps> = ({avalon, disableAutoFocus = false}) =>
 	return (
 		<div className={styles.container}>
 			<div className={styles.layout}>
-				{!showLobbyInput ? (
-					<>
-						<input
-							ref={nameTextFieldRef}
-							className={`${styles.textField} ${errorMessage ? styles.error : ''}`}
-							placeholder="Your Name"
-							value={name}
-							onChange={handleNameChange}
-							autoFocus={!disableAutoFocus}
-						/>
-						{errorMessage && <div className={styles.errorMessage}>{errorMessage}</div>}
-						<button
-							className={`${styles.button} ${isCreatingLobby ? styles.loading : ''}`}
-							disabled={!name}
-							onClick={createLobby}
-						>
-							{isCreatingLobby ? 'Creating...' : 'Create Lobby'}
-						</button>
-						<button
-							className={styles.button}
-							disabled={!name || isCreatingLobby}
-							onClick={() => setShowLobbyInput(true)}
-						>
-							Join Lobby
-						</button>
-					</>
-				) : (
+				{showLobbyInput ? (
 					<>
 						<input
 							ref={lobbyTextFieldRef}
@@ -179,14 +161,45 @@ const Login: React.FC<LoginProps> = ({avalon, disableAutoFocus = false}) =>
 						<button
 							className={styles.button}
 							disabled={isJoiningLobby}
-							onClick={() => setShowLobbyInput(false)}
+							onClick={() =>
+							{
+								setShowLobbyInput(false);
+							}}
 						>
 							Cancel
 						</button>
 					</>
+				) : (
+					<>
+						<input
+							ref={nameTextFieldRef}
+							className={`${styles.textField} ${errorMessage ? styles.error : ''}`}
+							placeholder="Your Name"
+							value={name}
+							onChange={handleNameChange}
+						/>
+						{errorMessage && <div className={styles.errorMessage}>{errorMessage}</div>}
+						<button
+							className={`${styles.button} ${isCreatingLobby ? styles.loading : ''}`}
+							disabled={!name}
+							onClick={createLobby}
+						>
+							{isCreatingLobby ? 'Creating...' : 'Create Lobby'}
+						</button>
+						<button
+							className={styles.button}
+							disabled={!name || isCreatingLobby}
+							onClick={() =>
+							{
+								setShowLobbyInput(true);
+							}}
+						>
+							Join Lobby
+						</button>
+					</>
 				)}
 				<div className={styles.spacer}></div>
-				<StatsDisplay stats={avalon.user?.stats || {}} globalStats={avalon.globalStats} />
+				<StatsDisplay stats={avalon.user?.stats ?? {}} globalStats={avalon.globalStats} />
 			</div>
 		</div>
 	);

@@ -55,10 +55,22 @@ interface Config
 	sortList?: (newList: string[]) => void;
 }
 
+interface LobbyRole
+{
+	role?:
+	{
+		name: string;
+		team: string;
+		description: string;
+	};
+	assassin?: boolean;
+	sees?: string[];
+}
+
 interface Lobby
 {
 	name?: string;
-	role?: any;
+	role?: LobbyRole;
 	game: Game &
 	{
 		currentMissionIdx?: number;
@@ -95,9 +107,9 @@ export interface AvalonApi
 	voteTeam?: (vote: boolean) => Promise<void>;
 	doMission?: (vote: boolean) => void;
 	assassinate?: (target: string) => Promise<void>;
-	startGame?: (options: {inGameLog: boolean}) => void;
+	startGame?: (options: {inGameLog: boolean}) => Promise<unknown>;
 	kickPlayer?: (player: string) => Promise<void>;
-	onEvent?: (callback: (event: string, ...args: any[]) => void) => () => void;
+	onEvent?: (callback: (event: string, ...args: unknown[]) => void) => () => void;
 }
 
 export type AvalonData = AvalonApi;

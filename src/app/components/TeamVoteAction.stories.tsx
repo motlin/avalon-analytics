@@ -53,7 +53,7 @@ Voting patterns reveal information:
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const mockVoteTeam = () =>
+const mockVoteTeam = async () =>
 	new Promise<void>((resolve) =>
 	{
 		setTimeout(resolve, 1000);
@@ -87,6 +87,7 @@ export const FirstProposal: Story =
 					currentProposalIdx: 0,
 					currentProposal:
 					{
+						proposer: 'CRAIGM',
 						team: ['CRAIGM', 'ZEHUA', 'VINAY'],
 						votes: [],
 						state: 'PENDING',
@@ -99,7 +100,7 @@ export const FirstProposal: Story =
 				name: 'LUKEE',
 			},
 			voteTeam: mockVoteTeam,
-		} as any,
+		},
 	},
 };
 
@@ -131,6 +132,7 @@ export const SecondProposal: Story =
 					currentProposalIdx: 1,
 					currentProposal:
 					{
+						proposer: 'ZEHUA',
 						team: ['ZEHUA', 'VINAY', 'LUKEE'],
 						votes: [],
 						state: 'PENDING',
@@ -143,7 +145,7 @@ export const SecondProposal: Story =
 				name: 'CRAIGM',
 			},
 			voteTeam: mockVoteTeam,
-		} as any,
+		},
 	},
 };
 
@@ -175,6 +177,7 @@ export const YourProposal: Story =
 					currentProposalIdx: 2,
 					currentProposal:
 					{
+						proposer: 'VINAY',
 						team: ['CRAIGM', 'KEN', 'ROB'],
 						votes: [],
 						state: 'PENDING',
@@ -187,7 +190,7 @@ export const YourProposal: Story =
 				name: 'VINAY',
 			},
 			voteTeam: mockVoteTeam,
-		} as any,
+		},
 	},
 };
 
@@ -219,6 +222,7 @@ export const AlreadyVoted: Story =
 					currentProposalIdx: 3,
 					currentProposal:
 					{
+						proposer: 'LUKEE',
 						team: ['LUKEE', 'KEN'],
 						votes: ['CRAIGM'],
 						state: 'PENDING',
@@ -231,7 +235,7 @@ export const AlreadyVoted: Story =
 				name: 'CRAIGM',
 			},
 			voteTeam: mockVoteTeam,
-		} as any,
+		},
 	},
 };
 
@@ -263,6 +267,7 @@ export const FinalProposal: Story =
 					currentProposalIdx: 4,
 					currentProposal:
 					{
+						proposer: 'KEN',
 						team: ['CRAIGM', 'ZEHUA', 'VINAY', 'LUKEE'],
 						votes: [],
 						state: 'PENDING',
@@ -275,6 +280,6 @@ export const FinalProposal: Story =
 				name: 'ROB',
 			},
 			voteTeam: mockVoteTeam,
-		} as any,
+		},
 	},
 };

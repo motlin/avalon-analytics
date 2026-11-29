@@ -12,43 +12,6 @@
 	margin: 0 auto;
 }
 
-/* Server shutdown card */
-.shutdownCard
-{
-	background-color: #b2ebf2;
-	border-radius: 4px;
-	box-shadow:
-		0 2px 1px -1px rgba(0, 0, 0, 0.2),
-		0 1px 1px 0 rgba(0, 0, 0, 0.14),
-		0 1px 3px 0 rgba(0, 0, 0, 0.12);
-	margin-bottom: 24px;
-	width: 100%;
-	max-width: 600px;
-}
-
-.shutdownTitle
-{
-	background-color: #26c6da;
-	padding: 16px;
-	border-radius: 4px 4px 0 0;
-}
-
-.shutdownTitle h3
-{
-	margin: 0;
-	font-size: 1.25rem;
-	font-weight: 500;
-	color: #333;
-}
-
-.shutdownText
-{
-	padding: 16px;
-	color: #333;
-	font-size: 0.875rem;
-	line-height: 1.4;
-}
-
 /* Main layout */
 .mainLayout
 {

@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import Achievements from './Achievements';
+import type {AvalonApi} from './types';
 
 const meta: Meta<typeof Achievements> =
 {
@@ -104,7 +105,8 @@ const createMission = (
 		team,
 		numFails,
 		failsRequired,
-		teamSize: teamSize || team.length,
+		teamSize: teamSize ?? team.length,
+		votes: [],
 		evilOnTeam,
 		proposals: [
 			{
@@ -117,7 +119,7 @@ const createMission = (
 	};
 };
 
-const createAvalonData = (game: any) => (
+const createAvalonData = (game: AvalonApi['lobby']['game']): AvalonApi => (
 {
 	game,
 	user:
@@ -168,6 +170,7 @@ export const NoBadges: Story =
 				outcome:
 				{
 					state: 'CANCELED',
+					assassinated: undefined,
 					roles: [],
 				},
 			},
@@ -212,6 +215,7 @@ export const CleanSweepGood: Story =
 						numFails: 0,
 						failsRequired: 1,
 						teamSize: 2,
+						votes: [],
 						evilOnTeam: [],
 						proposals: [
 							{
@@ -236,6 +240,7 @@ export const CleanSweepGood: Story =
 				outcome:
 				{
 					state: 'GOOD_WIN',
+					assassinated: undefined,
 					roles: [
 						{
 							name: 'CRAIGM',
@@ -310,6 +315,7 @@ export const CleanSweepEvil: Story =
 						numFails: 1,
 						failsRequired: 1,
 						teamSize: 2,
+						votes: [],
 						evilOnTeam: ['LUKEE'],
 						proposals: [
 							{
@@ -334,6 +340,7 @@ export const CleanSweepEvil: Story =
 				outcome:
 				{
 					state: 'EVIL_WIN',
+					assassinated: undefined,
 					roles: [
 						{
 							name: 'CRAIGM',
@@ -408,6 +415,7 @@ export const TrustingBunch: Story =
 						numFails: 0,
 						failsRequired: 1,
 						teamSize: 3,
+						votes: [],
 						evilOnTeam: [],
 						proposals: [
 							{
@@ -424,6 +432,7 @@ export const TrustingBunch: Story =
 						numFails: 1,
 						failsRequired: 1,
 						teamSize: 3,
+						votes: [],
 						evilOnTeam: ['LUKEE', 'KEN'],
 						proposals: [
 							{
@@ -440,6 +449,7 @@ export const TrustingBunch: Story =
 						numFails: 0,
 						failsRequired: 1,
 						teamSize: 3,
+						votes: [],
 						evilOnTeam: ['KEN'],
 						proposals: [
 							{
@@ -456,6 +466,7 @@ export const TrustingBunch: Story =
 						numFails: 1,
 						failsRequired: 2,
 						teamSize: 4,
+						votes: [],
 						evilOnTeam: ['LUKEE'],
 						proposals: [
 							{
@@ -471,6 +482,7 @@ export const TrustingBunch: Story =
 				outcome:
 				{
 					state: 'EVIL_WIN',
+					assassinated: undefined,
 					roles: [
 						{
 							name: 'CRAIGM',
@@ -541,6 +553,7 @@ export const TakingABullet: Story =
 						numFails: 0,
 						failsRequired: 1,
 						teamSize: 2,
+						votes: [],
 						evilOnTeam: [],
 						proposals: [
 							{
@@ -636,6 +649,7 @@ export const TrustYouGuys: Story =
 						numFails: 0,
 						failsRequired: 1,
 						teamSize: 2,
+						votes: [],
 						evilOnTeam: [],
 						proposals: [
 							{
@@ -652,6 +666,7 @@ export const TrustYouGuys: Story =
 						numFails: 1,
 						failsRequired: 1,
 						teamSize: 2,
+						votes: [],
 						evilOnTeam: ['LUKEE', 'KEN'],
 						proposals: [
 							{
@@ -675,6 +690,7 @@ export const TrustYouGuys: Story =
 				outcome:
 				{
 					state: 'EVIL_WIN',
+					assassinated: undefined,
 					roles: [
 						{
 							name: 'CRAIGM',
@@ -752,6 +768,7 @@ export const PerfectCoordination: Story =
 						numFails: 2,
 						failsRequired: 2,
 						teamSize: 4,
+						votes: [],
 						evilOnTeam: ['LUKEE', 'KEN'],
 						proposals: [
 							{
@@ -773,6 +790,7 @@ export const PerfectCoordination: Story =
 				outcome:
 				{
 					state: 'EVIL_WIN',
+					assassinated: undefined,
 					roles: [
 						{
 							name: 'CRAIGM',
@@ -851,6 +869,7 @@ export const ReversalOfFortune: Story =
 				outcome:
 				{
 					state: 'GOOD_WIN',
+					assassinated: undefined,
 					roles: [
 						{
 							name: 'CRAIGM',
@@ -927,6 +946,7 @@ export const MerlinBetrayal: Story =
 						numFails: 2,
 						failsRequired: 1,
 						teamSize: 3,
+						votes: [],
 						evilOnTeam: ['LUKEE', 'KEN'],
 						proposals: [
 							{
@@ -962,6 +982,7 @@ export const MerlinBetrayal: Story =
 				outcome:
 				{
 					state: 'EVIL_WIN',
+					assassinated: undefined,
 					roles: [
 						{
 							name: 'CRAIGM',

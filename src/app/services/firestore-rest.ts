@@ -1,44 +1,21 @@
 import {type Game, GameSchema, type Stats, StatsSchema} from '../models/game';
+import {convertDocumentToObject, FirestoreDocumentSchema, FirestoreListResponseSchema} from './firestore-document';
 import {getLocalCacheService} from './local-cache';
 
-interface FirestoreValue
+interface FirebaseConfiguration
 {
-	stringValue?: string;
-	integerValue?: string;
-	doubleValue?: number;
-	booleanValue?: boolean;
-	timestampValue?: string;
-	arrayValue?:
-	{
-		values: FirestoreValue[];
-	};
-	mapValue?:
-	{
-		fields: Record<string, FirestoreValue>;
-	};
-}
-
-interface FirestoreDocument
-{
-	name: string;
-	fields: Record<string, FirestoreValue>;
-	createTime: string;
-	updateTime: string;
+	FIREBASE_PROJECT_ID: string;
+	FIREBASE_API_KEY: string;
 }
 
 class FirestoreRestService
 {
-	private projectId: string;
-	private apiKey: string;
-	private baseUrl: string;
+	private readonly projectId: string;
+	private readonly apiKey: string;
+	private readonly baseUrl: string;
 
-	constructor(env: any)
+	constructor(env: FirebaseConfiguration)
 	{
-		if (!env)
-		{
-			throw new Error('Environment object is required');
-		}
-
 		this.projectId = env.FIREBASE_PROJECT_ID;
 		this.apiKey = env.FIREBASE_API_KEY;
 
@@ -53,51 +30,7 @@ class FirestoreRestService
 		this.baseUrl = `https://firestore.googleapis.com/v1/projects/${this.projectId}/databases/(default)/documents`;
 	}
 
-	private convertFirestoreValue(value: FirestoreValue): any
-	{
-		if (value.stringValue !== undefined) return value.stringValue;
-		if (value.integerValue !== undefined) return parseInt(value.integerValue);
-		if (value.doubleValue !== undefined) return value.doubleValue;
-		if (value.booleanValue !== undefined) return value.booleanValue;
-		if (value.timestampValue !== undefined)
-		{
-			const date = new Date(value.timestampValue);
-			return {
-				_seconds: Math.floor(date.getTime() / 1000),
-				_nanoseconds: (date.getTime() % 1000) * 1000000,
-			};
-		}
-		if (value.arrayValue)
-		{
-			return value.arrayValue.values?.map((v) => this.convertFirestoreValue(v)) || [];
-		}
-		if (value.mapValue)
-		{
-			const result: Record<string, any> = {};
-			for (const [key, val] of Object.entries(value.mapValue.fields || {}))
-			{
-				result[key] = this.convertFirestoreValue(val);
-			}
-			return result;
-		}
-		return null;
-	}
-
-	private convertDocumentToObject(doc: FirestoreDocument): Record<string, any>
-	{
-		const result: Record<string, any> = {};
-		const docId = doc.name.split('/').pop() || '';
-		result.id = docId;
-
-		for (const [key, value] of Object.entries(doc.fields || {}))
-		{
-			result[key] = this.convertFirestoreValue(value);
-		}
-
-		return result;
-	}
-
-	private validateGame(data: Record<string, any>): Game | null
+	private validateGame(data: Record<string, unknown>): Game | null
 	{
 		try
 		{
@@ -105,7 +38,7 @@ class FirestoreRestService
 		}
 		catch (error)
 		{
-			console.error(`Failed to validate game ${data.id}:`, error);
+			console.error('Failed to validate game:', data.id, error);
 			return null;
 		}
 	}
@@ -136,11 +69,7 @@ class FirestoreRestService
 				throw new Error(`Firestore API error: ${response.status}`);
 			}
 
-			const data = (await response.json()) as
-			{
-				documents?: FirestoreDocument[];
-				nextPageToken?: string;
-			};
+			const data = FirestoreListResponseSchema.parse(await response.json());
 			const games: Game[] = [];
 			const localCache = getLocalCacheService();
 
@@ -148,7 +77,7 @@ class FirestoreRestService
 			{
 				for (const doc of data.documents)
 				{
-					const gameData = this.convertDocumentToObject(doc);
+					const gameData = convertDocumentToObject(doc);
 					const game = this.validateGame(gameData);
 					if (game)
 					{
@@ -198,8 +127,8 @@ class FirestoreRestService
 				throw new Error(`Firestore API error: ${response.status}`);
 			}
 
-			const doc = (await response.json()) as FirestoreDocument;
-			const gameData = this.convertDocumentToObject(doc);
+			const doc = FirestoreDocumentSchema.parse(await response.json());
+			const gameData = convertDocumentToObject(doc);
 			const game = this.validateGame(gameData);
 
 			if (game)
@@ -230,20 +159,16 @@ class FirestoreRestService
 				throw new Error(`Firestore API error: ${response.status}`);
 			}
 
-			const data = (await response.json()) as
-			{
-				documents?: FirestoreDocument[];
-				nextPageToken?: string;
-			};
+			const data = FirestoreListResponseSchema.parse(await response.json());
 			const games: Game[] = [];
 
 			if (data.documents)
 			{
 				for (const doc of data.documents)
 				{
-					const gameData = this.convertDocumentToObject(doc);
+					const gameData = convertDocumentToObject(doc);
 					const game = this.validateGame(gameData);
-					if (game && game.players.some((player) => player.uid === uid))
+					if (game?.players.some((player) => player.uid === uid))
 					{
 						games.push(game);
 					}
@@ -275,8 +200,8 @@ class FirestoreRestService
 				throw new Error(`Firestore API error: ${response.status}`);
 			}
 
-			const doc = (await response.json()) as FirestoreDocument;
-			const statsData = this.convertDocumentToObject(doc);
+			const doc = FirestoreDocumentSchema.parse(await response.json());
+			const statsData = convertDocumentToObject(doc);
 
 			try
 			{
@@ -297,7 +222,7 @@ class FirestoreRestService
 }
 
 // Nothing reads the service yet; constructing it still validates the Firebase configuration at startup.
-export function setupFirestoreRestService(env: any)
+export function setupFirestoreRestService(env: FirebaseConfiguration): FirestoreRestService
 {
-	new FirestoreRestService(env);
+	return new FirestoreRestService(env);
 }

@@ -57,7 +57,7 @@ const ROLE_ALIASES: Record<string, string> =
 	ASSASSIN: 'ASSASSIN',
 };
 
-const EVIL_ROLES = ['MORDRED', 'MORGANA', 'OBERON', 'EVIL MINION', 'ASSASSIN'];
+const EVIL_ROLES = new Set(['MORDRED', 'MORGANA', 'OBERON', 'EVIL MINION', 'ASSASSIN']);
 const ALL_ROLES = ['MERLIN', 'PERCIVAL', 'LOYAL FOLLOWER', 'MORDRED', 'MORGANA', 'OBERON', 'EVIL MINION', 'ASSASSIN'];
 
 type OutcomeReason =
@@ -133,11 +133,14 @@ interface FullStats
 	evilTeammateStats: AssassinStats;
 }
 
-interface GamePlayer
-{
-	name: string;
-	uid: string;
-}
+const GamePlayerSchema = z.object(
+	{
+		name: z.string(),
+		uid: z.string(),
+	},
+);
+
+type GamePlayer = z.infer<typeof GamePlayerSchema>;
 
 // ============================================================================
 // Annotation Stats Accumulator Types
@@ -179,19 +182,76 @@ interface PredicateAnnotationStats
  */
 type PersonAnnotationStatsAccumulator = Map<string, PredicateAnnotationStats>;
 
-interface GameOutcome
-{
-	state: 'GOOD_WIN' | 'EVIL_WIN';
-	roles?: Array<
+const GameOutcomeSchema = z.object(
 	{
-		name: string;
-		role: string;
-		assassin?: boolean;
-	}>;
-	reason?: string;
-	message?: string;
-	assassinated?: string;
-}
+		/** 'GOOD_WIN' or 'EVIL_WIN' */
+		state: z.string(),
+		roles: z
+			.array(
+				z.object(
+					{
+						name: z.string(),
+						role: z.string(),
+						assassin: z.boolean().optional(),
+					},
+				),
+			)
+			.optional(),
+		reason: z.string().optional(),
+		message: z.string().optional(),
+		assassinated: z.string().nullable().optional(),
+	},
+);
+
+type GameOutcome = z.infer<typeof GameOutcomeSchema>;
+
+/** The parts of a stored game's JSON that player statistics need. */
+const GameJsonSchema = z.object(
+	{
+		players: z.array(GamePlayerSchema),
+		outcome: GameOutcomeSchema.optional(),
+		missions: z.array(
+			z.object(
+				{
+					proposals: z.array(
+						z.object(
+							{
+								votes: z.array(z.string()),
+								state: z.string(),
+							},
+						),
+					),
+				},
+			),
+		),
+	},
+);
+
+const RawGameRowSchema = z.object(
+	{
+		firebaseKey: z.string(),
+		gameJson: z.string(),
+		createdAt: z.string(),
+	},
+);
+
+const RawGameKeyAndJsonRowSchema = RawGameRowSchema.omit(
+	{
+		createdAt: true,
+	},
+);
+
+const CountRowSchema = z.object(
+	{
+		count: z.number(),
+	},
+);
+
+const FirebaseKeyRowSchema = RawGameRowSchema.pick(
+	{
+		firebaseKey: true,
+	},
+);
 
 interface GameData
 {
@@ -200,6 +260,34 @@ interface GameData
 	outcome?: GameOutcome;
 	missions: VotedMission[];
 	timeCreated: Date;
+}
+
+/** The game a RawGameData row holds, or null when its JSON is not a usable game. */
+function parseGameData(raw: z.infer<typeof RawGameRowSchema>): GameData | null
+{
+	let gameJson: unknown;
+	try
+	{
+		gameJson = JSON.parse(raw.gameJson);
+	}
+	catch
+	{
+		return null;
+	}
+
+	const parsed = GameJsonSchema.safeParse(gameJson);
+	if (!parsed.success)
+	{
+		return null;
+	}
+
+	return {
+		id: raw.firebaseKey,
+		players: parsed.data.players,
+		outcome: parsed.data.outcome,
+		missions: parsed.data.missions,
+		timeCreated: new Date(raw.createdAt),
+	};
 }
 
 function normalizeRole(role: string | undefined): string | null
@@ -211,7 +299,7 @@ function normalizeRole(role: string | undefined): string | null
 
 function isEvilRole(role: string | null): boolean
 {
-	return role !== null && EVIL_ROLES.includes(role);
+	return role !== null && EVIL_ROLES.has(role);
 }
 
 function getOutcomeReason(outcome: GameOutcome): OutcomeReason | null
@@ -381,9 +469,12 @@ function parseArgs(): Args
 	return result;
 }
 
-function sleep(milliseconds: number): Promise<void>
+async function sleep(milliseconds: number): Promise<void>
 {
-	return new Promise((resolve) => setTimeout(resolve, milliseconds));
+	return new Promise((resolve) =>
+	{
+		setTimeout(resolve, milliseconds);
+	});
 }
 
 function escapeSQL(str: string): string
@@ -418,12 +509,7 @@ function applyMigrations(local: boolean): void
 	catch (error)
 	{
 		const errorOutput =
-			(
-				error as
-				{
-					stderr?: string;
-				}
-			).stderr ?? '';
+			error instanceof Error && 'stderr' in error && typeof error.stderr === 'string' ? error.stderr : '';
 		if (errorOutput.includes('No migrations to apply'))
 		{
 			console.log('✅ No pending migrations');
@@ -435,7 +521,7 @@ function applyMigrations(local: boolean): void
 	}
 }
 
-function executeQuery<T>(sql: string, local: boolean): T[]
+function executeQuery<T>(sql: string, local: boolean, rowSchema: z.ZodType<T>): T[]
 {
 	const locationFlag = local ? '--local' : '--remote';
 
@@ -457,13 +543,13 @@ function executeQuery<T>(sql: string, local: boolean): T[]
 	const ResultSchema = z.array(
 		z.object(
 			{
-				results: z.array(z.unknown()),
+				results: z.array(rowSchema),
 			},
 		),
 	);
 
 	const parsed = ResultSchema.parse(JSON.parse(jsonMatch[0]));
-	return parsed.flatMap((r) => r.results) as T[];
+	return parsed.flatMap((result) => result.results);
 }
 
 async function executeSQLBatchWithRetry(
@@ -486,7 +572,7 @@ async function executeSQLBatchWithRetry(
 	fs.writeFileSync(tempFile, sql);
 
 	const locationFlag = local ? '--local' : '--remote';
-	let lastError: Error | null = null;
+	let lastError: unknown = null;
 
 	for (let attempt = 1; attempt <= MAX_RETRIES; attempt++)
 	{
@@ -503,13 +589,14 @@ async function executeSQLBatchWithRetry(
 		}
 		catch (error)
 		{
-			lastError = error as Error;
+			lastError = error;
 			if (attempt < MAX_RETRIES)
 			{
 				const delayMs = INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt - 1);
 				console.log(
 					`⚠️  Batch ${batchNumber} failed (attempt ${attempt}/${MAX_RETRIES}). Retrying in ${delayMs}ms...`,
 				);
+				// oxlint-disable-next-line no-await-in-loop -- the backoff delay has to elapse before the next attempt starts
 				await sleep(delayMs);
 			}
 		}
@@ -526,16 +613,16 @@ async function executeSQLBatchWithRetry(
 	}
 
 	throw new Error(
-		`Batch ${batchNumber} failed after ${MAX_RETRIES} attempts. Use --resume=${batchNumber} to retry from this batch. Error: ${lastError?.message}`,
+		`Batch ${batchNumber} failed after ${MAX_RETRIES} attempts. Use --resume=${batchNumber} to retry from this batch. Error: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
 	);
 }
 
-async function getPersonMappings(local: boolean): Promise<
+function getPersonMappings(local: boolean):
 {
 	uidToPersonId: Map<string, string>;
 	personIdToName: Map<string, string>;
 	personIdToUids: Map<string, string[]>;
-}>
+}
 {
 	console.log('Fetching person mappings...');
 
@@ -552,8 +639,8 @@ async function getPersonMappings(local: boolean): Promise<
 		},
 	);
 
-	const personUids = executeQuery<z.infer<typeof PersonUidSchema>>('SELECT uid, personId FROM PersonUid', local);
-	const persons = executeQuery<z.infer<typeof PersonSchema>>('SELECT id, name FROM Person', local);
+	const personUids = executeQuery('SELECT uid, personId FROM PersonUid', local, PersonUidSchema);
+	const persons = executeQuery('SELECT id, name FROM Person', local, PersonSchema);
 
 	const personIdToName = new Map<string, string>();
 	for (const person of persons)
@@ -581,22 +668,11 @@ async function getPersonMappings(local: boolean): Promise<
 	};
 }
 
-async function getAllGames(local: boolean): Promise<GameData[]>
+function getAllGames(local: boolean): GameData[]
 {
 	console.log('Fetching all games in batches...');
 
-	const RawGameSchema = z.object(
-		{
-			firebaseKey: z.string(),
-			gameJson: z.string(),
-			createdAt: z.string(),
-		},
-	);
-
-	const countResult = executeQuery<
-	{
-		count: number;
-	}>('SELECT COUNT(*) as count FROM RawGameData', local);
+	const countResult = executeQuery('SELECT COUNT(*) as count FROM RawGameData', local, CountRowSchema);
 	const totalCount = countResult[0]?.count ?? 0;
 	console.log(`Total games: ${totalCount}`);
 
@@ -607,29 +683,14 @@ async function getAllGames(local: boolean): Promise<GameData[]>
 	{
 		console.log(`Fetching games ${offset + 1}-${Math.min(offset + batchSize, totalCount)}...`);
 		const sql = `SELECT firebaseKey, gameJson, createdAt FROM RawGameData LIMIT ${batchSize} OFFSET ${offset}`;
-		const rawGames = executeQuery<z.infer<typeof RawGameSchema>>(sql, local);
+		const rawGames = executeQuery(sql, local, RawGameRowSchema);
 
 		for (const raw of rawGames)
 		{
-			try
+			const game = parseGameData(raw);
+			if (game)
 			{
-				const parsed = JSON.parse(raw.gameJson);
-				if (parsed.players && Array.isArray(parsed.players))
-				{
-					const game: GameData =
-					{
-						id: raw.firebaseKey,
-						players: parsed.players,
-						outcome: parsed.outcome,
-						missions: parsed.missions,
-						timeCreated: new Date(raw.createdAt),
-					};
-					games.push(normalizeGameData(game));
-				}
-			}
-			catch
-			{
-				// Skip invalid games
+				games.push(normalizeGameData(game));
 			}
 		}
 	}
@@ -638,7 +699,7 @@ async function getAllGames(local: boolean): Promise<GameData[]>
 	return games;
 }
 
-async function getLastStatsProcessedTime(local: boolean): Promise<Date>
+function getLastStatsProcessedTime(local: boolean): Date
 {
 	console.log('Fetching last stats processed time...');
 
@@ -648,9 +709,10 @@ async function getLastStatsProcessedTime(local: boolean): Promise<Date>
 		},
 	);
 
-	const result = executeQuery<z.infer<typeof StateSchema>>(
+	const result = executeQuery(
 		'SELECT lastStatsProcessedTime FROM GameIngestionState WHERE id = 1',
 		local,
+		StateSchema,
 	);
 
 	if (result.length === 0 || !result[0]?.lastStatsProcessedTime)
@@ -664,23 +726,16 @@ async function getLastStatsProcessedTime(local: boolean): Promise<Date>
 	return lastTime;
 }
 
-async function getGamesSince(local: boolean, since: Date): Promise<GameData[]>
+function getGamesSince(local: boolean, since: Date): GameData[]
 {
 	console.log(`Fetching games since ${since.toISOString()}...`);
 
-	const RawGameSchema = z.object(
-		{
-			firebaseKey: z.string(),
-			gameJson: z.string(),
-			createdAt: z.string(),
-		},
-	);
-
 	const sinceISO = since.toISOString();
-	const countResult = executeQuery<
-	{
-		count: number;
-	}>(`SELECT COUNT(*) as count FROM RawGameData WHERE createdAt > '${sinceISO}'`, local);
+	const countResult = executeQuery(
+		`SELECT COUNT(*) as count FROM RawGameData WHERE createdAt > '${sinceISO}'`,
+		local,
+		CountRowSchema,
+	);
 	const totalCount = countResult[0]?.count ?? 0;
 	console.log(`New games since last run: ${totalCount}`);
 
@@ -696,29 +751,14 @@ async function getGamesSince(local: boolean, since: Date): Promise<GameData[]>
 	{
 		console.log(`Fetching games ${offset + 1}-${Math.min(offset + batchSize, totalCount)}...`);
 		const sql = `SELECT firebaseKey, gameJson, createdAt FROM RawGameData WHERE createdAt > '${sinceISO}' ORDER BY createdAt ASC LIMIT ${batchSize} OFFSET ${offset}`;
-		const rawGames = executeQuery<z.infer<typeof RawGameSchema>>(sql, local);
+		const rawGames = executeQuery(sql, local, RawGameRowSchema);
 
 		for (const raw of rawGames)
 		{
-			try
+			const game = parseGameData(raw);
+			if (game)
 			{
-				const parsed = JSON.parse(raw.gameJson);
-				if (parsed.players && Array.isArray(parsed.players))
-				{
-					const game: GameData =
-					{
-						id: raw.firebaseKey,
-						players: parsed.players,
-						outcome: parsed.outcome,
-						missions: parsed.missions,
-						timeCreated: new Date(raw.createdAt),
-					};
-					games.push(normalizeGameData(game));
-				}
-			}
-			catch
-			{
-				// Skip invalid games
+				games.push(normalizeGameData(game));
 			}
 		}
 	}
@@ -1049,10 +1089,13 @@ function parseGameForAnnotations(gameId: string, gameJson: string): Game | null
 {
 	try
 	{
-		const parsed = JSON.parse(gameJson);
-		// Add the ID to the parsed object
-		parsed.id = gameId;
-		const result = GameSchema.safeParse(parsed);
+		// Stored game JSON may lack the id; the firebaseKey is the id.
+		const result = GameSchema.safeParse(
+			{
+				...z.record(z.string(), z.unknown()).parse(JSON.parse(gameJson)),
+				id: gameId,
+			},
+		);
 		if (!result.success)
 		{
 			return null;
@@ -1137,7 +1180,8 @@ function calculatePersonAnnotationStats(
 						{
 							firebaseKey: rawGame.firebaseKey,
 							fired: stats.fires > 0,
-							role: stats.role || 'unknown',
+							// An empty role name counts as unknown too.
+							role: stats.role === undefined || stats.role === '' ? 'unknown' : stats.role,
 						},
 					);
 				}
@@ -1858,7 +1902,7 @@ function updateLastStatsProcessedTime(now: string): string
 	return `UPDATE GameIngestionState SET lastStatsProcessedTime = '${now}', updatedAt = '${now}' WHERE id = 1;`;
 }
 
-async function getAllGamesForUids(local: boolean, uids: Set<string>): Promise<GameData[]>
+function getAllGamesForUids(local: boolean, uids: Set<string>): GameData[]
 {
 	if (uids.size === 0)
 	{
@@ -1867,22 +1911,15 @@ async function getAllGamesForUids(local: boolean, uids: Set<string>): Promise<Ga
 
 	console.log(`Fetching all games for ${uids.size} affected UIDs...`);
 
-	const RawGameSchema = z.object(
-		{
-			firebaseKey: z.string(),
-			gameJson: z.string(),
-			createdAt: z.string(),
-		},
-	);
-
 	// Use PlayerGame to find all games for the affected UIDs
 	const uidList = Array.from(uids)
 		.map((uid) => `'${escapeSQL(uid)}'`)
 		.join(',');
-	const gameKeysResult = executeQuery<
-	{
-		firebaseKey: string;
-	}>(`SELECT DISTINCT firebaseKey FROM PlayerGame WHERE playerUid IN (${uidList})`, local);
+	const gameKeysResult = executeQuery(
+		`SELECT DISTINCT firebaseKey FROM PlayerGame WHERE playerUid IN (${uidList})`,
+		local,
+		FirebaseKeyRowSchema,
+	);
 
 	if (gameKeysResult.length === 0)
 	{
@@ -1903,29 +1940,14 @@ async function getAllGamesForUids(local: boolean, uids: Set<string>): Promise<Ga
 			.map((r) => `'${escapeSQL(r.firebaseKey)}'`)
 			.join(',');
 		const sql = `SELECT firebaseKey, gameJson, createdAt FROM RawGameData WHERE firebaseKey IN (${batchKeys})`;
-		const rawGames = executeQuery<z.infer<typeof RawGameSchema>>(sql, local);
+		const rawGames = executeQuery(sql, local, RawGameRowSchema);
 
 		for (const raw of rawGames)
 		{
-			try
+			const game = parseGameData(raw);
+			if (game)
 			{
-				const parsed = JSON.parse(raw.gameJson);
-				if (parsed.players && Array.isArray(parsed.players))
-				{
-					games.push(
-						{
-							id: raw.firebaseKey,
-							players: parsed.players,
-							outcome: parsed.outcome,
-							missions: parsed.missions,
-							timeCreated: new Date(raw.createdAt),
-						},
-					);
-				}
-			}
-			catch
-			{
-				// Skip invalid games
+				games.push(game);
 			}
 		}
 	}
@@ -1938,27 +1960,15 @@ async function getAllGamesForUids(local: boolean, uids: Set<string>): Promise<Ga
  * Fetch all raw games for annotation processing.
  * Returns raw game data with firebaseKey and gameJson string.
  */
-async function getAllRawGames(local: boolean): Promise<
-	Array<
-	{
-		firebaseKey: string;
-		gameJson: string;
-	}>
->
+function getAllRawGames(local: boolean): Array<
+{
+	firebaseKey: string;
+	gameJson: string;
+}>
 {
 	console.log('Fetching all raw games for annotation processing...');
 
-	const RawGameSchema = z.object(
-		{
-			firebaseKey: z.string(),
-			gameJson: z.string(),
-		},
-	);
-
-	const countResult = executeQuery<
-	{
-		count: number;
-	}>('SELECT COUNT(*) as count FROM RawGameData', local);
+	const countResult = executeQuery('SELECT COUNT(*) as count FROM RawGameData', local, CountRowSchema);
 	const totalCount = countResult[0]?.count ?? 0;
 
 	const rawGames: Array<
@@ -1972,7 +1982,7 @@ async function getAllRawGames(local: boolean): Promise<
 	{
 		console.log(`Fetching raw games ${offset + 1}-${Math.min(offset + batchSize, totalCount)}...`);
 		const sql = `SELECT firebaseKey, gameJson FROM RawGameData LIMIT ${batchSize} OFFSET ${offset}`;
-		const batch = executeQuery<z.infer<typeof RawGameSchema>>(sql, local);
+		const batch = executeQuery(sql, local, RawGameKeyAndJsonRowSchema);
 		rawGames.push(...batch);
 	}
 
@@ -1983,28 +1993,19 @@ async function getAllRawGames(local: boolean): Promise<
 /**
  * Fetch raw games for specific firebase keys (used in incremental updates).
  */
-async function getRawGamesForKeys(
+function getRawGamesForKeys(
 	local: boolean,
 	firebaseKeys: string[],
-): Promise<
-	Array<
-	{
-		firebaseKey: string;
-		gameJson: string;
-	}>
->
+): Array<
+{
+	firebaseKey: string;
+	gameJson: string;
+}>
 {
 	if (firebaseKeys.length === 0)
 	{
 		return [];
 	}
-
-	const RawGameSchema = z.object(
-		{
-			firebaseKey: z.string(),
-			gameJson: z.string(),
-		},
-	);
 
 	const rawGames: Array<
 	{
@@ -2020,7 +2021,7 @@ async function getRawGamesForKeys(
 			.map((k) => `'${escapeSQL(k)}'`)
 			.join(',');
 		const sql = `SELECT firebaseKey, gameJson FROM RawGameData WHERE firebaseKey IN (${batchKeys})`;
-		const batch = executeQuery<z.infer<typeof RawGameSchema>>(sql, local);
+		const batch = executeQuery(sql, local, RawGameKeyAndJsonRowSchema);
 		rawGames.push(...batch);
 	}
 
@@ -2037,17 +2038,17 @@ async function runFullRecomputation(args: Args): Promise<void>
 
 	// Timing: fetch mappings
 	const mappingStart = Date.now();
-	const {uidToPersonId, personIdToName, personIdToUids} = await getPersonMappings(args.local);
+	const {uidToPersonId, personIdToName, personIdToUids} = getPersonMappings(args.local);
 	console.log(`⏱️  Fetched mappings in ${Date.now() - mappingStart}ms`);
 
 	// Timing: fetch games
 	const gamesStart = Date.now();
-	const games = await getAllGames(args.local);
+	const games = getAllGames(args.local);
 	console.log(`⏱️  Fetched games in ${Date.now() - gamesStart}ms`);
 
 	// Timing: fetch raw games for annotation processing
 	const rawGamesStart = Date.now();
-	const rawGames = await getAllRawGames(args.local);
+	const rawGames = getAllRawGames(args.local);
 	console.log(`⏱️  Fetched raw games for annotations in ${Date.now() - rawGamesStart}ms`);
 
 	// Timing: calculate player stats
@@ -2112,6 +2113,7 @@ async function runFullRecomputation(args: Args): Promise<void>
 		const batchNumber = Math.floor(i / BATCH_SIZE) + 1;
 		const batch = allStatements.slice(i, i + BATCH_SIZE);
 		console.log(`Executing batch ${batchNumber}/${totalBatches} (${batch.length} statements)...`);
+		// oxlint-disable-next-line no-await-in-loop -- batches run in order, one wrangler process at a time, so --resume=N can skip the ones already applied
 		await executeSQLBatchWithRetry(batch, args.dryRun, args.local, batchNumber);
 	}
 	console.log(`⏱️  Executed SQL in ${Date.now() - execStart}ms`);
@@ -2129,16 +2131,16 @@ async function runIncrementalUpdate(args: Args): Promise<void>
 	const startTime = Date.now();
 
 	// Get the last processed time
-	const lastProcessedTime = await getLastStatsProcessedTime(args.local);
+	const lastProcessedTime = getLastStatsProcessedTime(args.local);
 
 	// Fetch mappings
 	const mappingStart = Date.now();
-	const {uidToPersonId, personIdToName, personIdToUids} = await getPersonMappings(args.local);
+	const {uidToPersonId, personIdToName, personIdToUids} = getPersonMappings(args.local);
 	console.log(`⏱️  Fetched mappings in ${Date.now() - mappingStart}ms`);
 
 	// Fetch only new games since last run
 	const gamesStart = Date.now();
-	const newGames = await getGamesSince(args.local, lastProcessedTime);
+	const newGames = getGamesSince(args.local, lastProcessedTime);
 	console.log(`⏱️  Fetched new games in ${Date.now() - gamesStart}ms`);
 
 	if (newGames.length === 0)
@@ -2153,7 +2155,7 @@ async function runIncrementalUpdate(args: Args): Promise<void>
 
 	// Fetch ALL games for affected players (needed to recompute their full stats)
 	const allGamesStart = Date.now();
-	const allGamesForAffected = await getAllGamesForUids(args.local, affectedUids);
+	const allGamesForAffected = getAllGamesForUids(args.local, affectedUids);
 	console.log(`⏱️  Fetched all games for affected players in ${Date.now() - allGamesStart}ms`);
 
 	// Get firebase keys for all games of affected people (for annotation recomputation)
@@ -2194,7 +2196,7 @@ async function runIncrementalUpdate(args: Args): Promise<void>
 
 	// Calculate annotation stats only for affected people
 	const annotationCalcStart = Date.now();
-	const rawGamesForAffected = await getRawGamesForKeys(args.local, affectedGameKeys);
+	const rawGamesForAffected = getRawGamesForKeys(args.local, affectedGameKeys);
 	const personAnnotationStats = calculatePersonAnnotationStats(
 		rawGamesForAffected,
 		filteredPersonIdToUids,
@@ -2225,6 +2227,7 @@ async function runIncrementalUpdate(args: Args): Promise<void>
 		const batchNumber = Math.floor(i / BATCH_SIZE) + 1;
 		const batch = allStatements.slice(i, i + BATCH_SIZE);
 		console.log(`Executing batch ${batchNumber}/${totalBatches} (${batch.length} statements)...`);
+		// oxlint-disable-next-line no-await-in-loop -- batches run in order, one wrangler process at a time, so --resume=N can skip the ones already applied
 		await executeSQLBatchWithRetry(batch, args.dryRun, args.local, batchNumber);
 	}
 	console.log(`⏱️  Executed SQL in ${Date.now() - execStart}ms`);

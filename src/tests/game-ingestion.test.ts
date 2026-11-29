@@ -5,9 +5,7 @@ import {setupDb} from '../db';
 import {GameIngestionService} from '../app/services/game-ingestion';
 import type {Game} from '../app/models/game';
 
-// ⚠️ Skipped due to upstream Prisma WASM incompatibility with vitest-pool-workers
-// See: https://github.com/cloudflare/workers-sdk/issues/5685
-describe.skip('Game Ingestion Service', () =>
+describe('Game Ingestion Service', () =>
 {
 	let db: PrismaClient;
 	let service: GameIngestionService;
@@ -142,20 +140,21 @@ describe.skip('Game Ingestion Service', () =>
 				},
 			},
 		);
-		expect(game?.gameJson).toMatchObject(
+		expect(game?.gameJson).toEqual(
 			{
+				id: existingGameKey,
 				original: true,
 			},
 		);
-		expect((game?.gameJson as any).modified).toBeUndefined();
 	});
 
 	it('should handle empty game list', async () =>
 	{
+		const countBefore = await db.rawGameData.count();
+
 		await service.ingestGamesIfNeeded([]);
 
-		const count = await db.rawGameData.count();
-		expect(count).toBe(0);
+		expect(await db.rawGameData.count()).toBe(countBefore);
 	});
 
 	it('should continue ingesting if one game fails', async () =>

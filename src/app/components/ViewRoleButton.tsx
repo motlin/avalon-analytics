@@ -3,8 +3,7 @@ import styles from './ViewRoleButton.module.css';
 import StatsDisplay from './StatsDisplay';
 import PermIdentityIcon from '@mui/icons-material/PermIdentity';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
-import {faOldRepublic} from '@fortawesome/free-brands-svg-icons';
-import {faEmpire} from '@fortawesome/free-brands-svg-icons';
+import {faOldRepublic, faEmpire} from '@fortawesome/free-brands-svg-icons';
 
 interface User
 {
@@ -48,7 +47,7 @@ interface AvalonProps
 	lobby: Lobby;
 	globalStats: GlobalStats;
 	isGameInProgress: boolean;
-	onEvent?: (callback: (event: string, ...args: any[]) => void) => () => void;
+	onEvent?: (callback: (event: string, ...args: unknown[]) => void) => () => void;
 }
 
 interface ViewRoleButtonProps
@@ -73,7 +72,7 @@ const ViewRoleButton: React.FC<ViewRoleButtonProps> = ({avalon}) =>
 	{
 		if (!avalon.onEvent)
 		{
-			return;
+			return undefined;
 		}
 
 		const unsubscribe = avalon.onEvent((event: string) =>
@@ -115,25 +114,9 @@ const ViewRoleButton: React.FC<ViewRoleButtonProps> = ({avalon}) =>
 	}
 
 	return (
-		<div className={styles.overlay} onClick={handleOverlayClick}>
+		<div className={styles.overlay} role="presentation" onClick={handleOverlayClick}>
 			<div className={styles.bottomSheet}>
-				{!avalon.isGameInProgress ? (
-					<div className={styles.card}>
-						<div className={styles.cardTitle}>
-							<div className={styles.titleContent}>
-								<div className={styles.fontWeightBold}>
-									When the game starts, you will see your role here.
-								</div>
-							</div>
-						</div>
-						<div className={styles.cardText}>
-							<div className={styles.statsContent}>
-								<p className={styles.subheading}>Your Stats</p>
-								<StatsDisplay stats={avalon.user.stats} globalStats={avalon.globalStats} />
-							</div>
-						</div>
-					</div>
-				) : (
+				{avalon.isGameInProgress ? (
 					<div className={styles.card}>
 						<div className={`${styles.cardTitle} ${styles.roleTitle}`}>
 							<span
@@ -182,6 +165,22 @@ const ViewRoleButton: React.FC<ViewRoleButtonProps> = ({avalon}) =>
 							) : (
 								<p>You do not see anyone.</p>
 							)}
+						</div>
+					</div>
+				) : (
+					<div className={styles.card}>
+						<div className={styles.cardTitle}>
+							<div className={styles.titleContent}>
+								<div className={styles.fontWeightBold}>
+									When the game starts, you will see your role here.
+								</div>
+							</div>
+						</div>
+						<div className={styles.cardText}>
+							<div className={styles.statsContent}>
+								<p className={styles.subheading}>Your Stats</p>
+								<StatsDisplay stats={avalon.user.stats} globalStats={avalon.globalStats} />
+							</div>
 						</div>
 					</div>
 				)}

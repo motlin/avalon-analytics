@@ -71,7 +71,7 @@ export function countGamesByMonth(games: GamePlayerCounts[]): MonthlyGameCounts[
 		}
 	}
 
-	const months = [...countsByMonth.keys()].sort();
+	const months = [...countsByMonth.keys()].toSorted();
 	if (months.length === 0)
 	{
 		return [];
@@ -97,8 +97,9 @@ export function countGamesByMonth(games: GamePlayerCounts[]): MonthlyGameCounts[
 interface GamePlayerCountsRow
 {
 	createdAt: string;
-	personPlayers: number;
-	knownPlayers: number;
+	// COUNT() columns of a raw query can arrive as bigint, depending on the driver adapter.
+	personPlayers: number | bigint;
+	knownPlayers: number | bigint;
 }
 
 /**

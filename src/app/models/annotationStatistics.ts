@@ -399,7 +399,7 @@ function computeSingleStatistic(
 		const playerOpportunities = playerRoleStat?.opportunities ?? 0;
 		const playerRate = playerOpportunities > 0 ? playerFires / playerOpportunities : null;
 
-		const deviation = playerRate !== null ? playerRate - populationRate : null;
+		const deviation = playerRate === null ? null : playerRate - populationRate;
 
 		roleStats.push(
 			{

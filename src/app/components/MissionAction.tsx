@@ -21,15 +21,15 @@ function joinWithAnd(array: string[]): string
 const MissionAction: React.FC<MissionActionProps> = ({avalon}) =>
 {
 	const [needsToVote, setNeedsToVote] = useState(
-		avalon.lobby.game.currentProposal?.team?.includes(avalon.user?.name) || false,
+		avalon.lobby.game.currentProposal?.team.includes(avalon.user.name) ?? false,
 	);
 
 	const stillWaitingFor = useMemo(() =>
 	{
-		return (avalon.lobby.game.currentProposal?.team || [])
-			.filter((name) => !(avalon.lobby.game.currentMission?.team || []).includes(name))
-			.filter((name) => name !== avalon.user?.name);
-	}, [avalon.lobby.game.currentProposal?.team, avalon.lobby.game.currentMission?.team, avalon.user?.name]);
+		return (avalon.lobby.game.currentProposal?.team ?? [])
+			.filter((name) => !(avalon.lobby.game.currentMission?.team ?? []).includes(name))
+			.filter((name) => name !== avalon.user.name);
+	}, [avalon.lobby.game.currentProposal?.team, avalon.lobby.game.currentMission?.team, avalon.user.name]);
 
 	const waitingForText = useMemo(() =>
 	{
@@ -58,13 +58,25 @@ const MissionAction: React.FC<MissionActionProps> = ({avalon}) =>
 			<div className={styles.cardContent}>
 				{needsToVote ? (
 					<div className={styles.buttonLayout}>
-						<button className={styles.successButton} onClick={() => missionVote(true)}>
+						<button
+							className={styles.successButton}
+							onClick={() =>
+							{
+								missionVote(true);
+							}}
+						>
 							<span className={styles.successIcon}>
 								<FontAwesomeIcon icon={faCheckCircle} />
 							</span>
 							SUCCESS
 						</button>
-						<button className={styles.failButton} onClick={() => missionVote(false)}>
+						<button
+							className={styles.failButton}
+							onClick={() =>
+							{
+								missionVote(false);
+							}}
+						>
 							<span className={styles.failIcon}>
 								<FontAwesomeIcon icon={faTimesCircle} />
 							</span>

@@ -47,7 +47,10 @@ type Story = StoryObj<typeof meta>;
 const mockAssassinate = async (target: string) =>
 {
 	console.log('Assassinating:', target);
-	await new Promise((resolve) => setTimeout(resolve, 1000));
+	await new Promise((resolve) =>
+	{
+		setTimeout(resolve, 1000);
+	});
 };
 
 const mockGame =

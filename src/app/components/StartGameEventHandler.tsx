@@ -2,7 +2,7 @@ import React from 'react';
 
 interface StartGameEventHandlerProps
 {
-	avalon: any;
+	avalon: unknown;
 }
 
 const StartGameEventHandler: React.FC<StartGameEventHandlerProps> = () =>

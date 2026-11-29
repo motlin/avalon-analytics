@@ -64,9 +64,16 @@ function Game() {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const createMockAvalon = (mission: any, initialEvents: string[] = []) =>
+interface MockMission
 {
-	let eventCallback: ((event: string, ...args: any[]) => void) | null = null;
+	state: string;
+	team: string[];
+	numFails: number;
+}
+
+const createMockAvalon = (mission: MockMission, initialEvents: string[] = []) =>
+{
+	let eventCallback: ((event: string, ...args: unknown[]) => void) | null = null;
 
 	return {
 		lobby:
@@ -77,7 +84,7 @@ const createMockAvalon = (mission: any, initialEvents: string[] = []) =>
 				missions: [mission],
 			},
 		},
-		onEvent: (callback: (event: string, ...args: any[]) => void) =>
+		onEvent: (callback: (event: string, ...args: unknown[]) => void) =>
 		{
 			eventCallback = callback;
 
@@ -97,7 +104,7 @@ const createMockAvalon = (mission: any, initialEvents: string[] = []) =>
 				eventCallback = null;
 			};
 		},
-		triggerEvent: (event: string, ...args: any[]) =>
+		triggerEvent: (event: string, ...args: unknown[]) =>
 		{
 			if (eventCallback)
 			{
@@ -200,35 +207,47 @@ export const Hidden: Story =
 	},
 };
 
-export const InteractiveExample: Story =
+const InteractiveExampleDemo = () =>
 {
-	render: () =>
-	{
-		const [mockAvalon] = useState(() => createMockAvalon(successMission));
+	const [mockAvalon] = useState(() => createMockAvalon(successMission));
 
-		return (
-			<div>
-				<div
-					style={
+	return (
+		<div>
+			<div
+				style={
+				{
+					marginBottom: '16px',
+				}}
+			>
+				<button
+					onClick={() =>
 					{
-						marginBottom: '16px',
+						mockAvalon.triggerEvent('MISSION_RESULT');
 					}}
 				>
-					<button onClick={() => mockAvalon.triggerEvent('MISSION_RESULT')}>Show Mission Result</button>
-					<button
-						onClick={() => mockAvalon.triggerEvent('GAME_ENDED')}
-						style={
-						{
-							marginLeft: '8px',
-						}}
-					>
-						Hide Dialog
-					</button>
-				</div>
-				<MissionResultEventHandler avalon={mockAvalon} />
+					Show Mission Result
+				</button>
+				<button
+					onClick={() =>
+					{
+						mockAvalon.triggerEvent('GAME_ENDED');
+					}}
+					style={
+					{
+						marginLeft: '8px',
+					}}
+				>
+					Hide Dialog
+				</button>
 			</div>
-		);
-	},
+			<MissionResultEventHandler avalon={mockAvalon} />
+		</div>
+	);
+};
+
+export const InteractiveExample: Story =
+{
+	render: () => <InteractiveExampleDemo />,
 	parameters:
 	{
 		docs:

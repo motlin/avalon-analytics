@@ -171,7 +171,7 @@ function executeSQLBatch(statements: string[], dryRun: boolean, local: boolean):
 	fs.unlinkSync(tempFile);
 }
 
-async function main()
+function main(): void
 {
 	const args = parseArgs();
 	const target = args.local ? 'local' : 'remote';
@@ -205,12 +205,14 @@ async function main()
 		try
 		{
 			const content = fs.readFileSync(filePath, 'utf-8');
-			const gameJson = JSON.parse(content);
+			const gameJson =
+			{
+				...z.record(z.string(), z.unknown()).parse(JSON.parse(content)),
+				id: firebaseKey,
+			};
 
 			const timestampMatch = firebaseKey.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)/);
 			const createdAt = timestampMatch ? new Date(timestampMatch[1]) : new Date();
-
-			gameJson.id = firebaseKey;
 
 			statements.push(
 				...buildInsertSQL(
@@ -249,4 +251,11 @@ async function main()
 	console.log(`  Errors: ${errorCount}`);
 }
 
-main().catch(console.error);
+try
+{
+	main();
+}
+catch (error)
+{
+	console.error(error);
+}

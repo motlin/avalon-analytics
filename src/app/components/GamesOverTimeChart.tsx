@@ -116,6 +116,7 @@ function SeriesPanel({seriesKey, seriesLabel, months}: SeriesPanelProps)
 			<svg
 				className={styles.chart}
 				viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+				// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an inline <svg> chart cannot be an <img>; role="img" with aria-label is the accessible pattern
 				role="img"
 				aria-label={`${seriesLabel[seriesKey]}: games per month`}
 			>

@@ -60,48 +60,39 @@ function joinWithAnd(array: string[]): string
 // Utility functions to replace lodash
 function keyBy<T>(array: T[], key: keyof T): Record<string, T>
 {
-	return array.reduce(
-		(result, item) =>
-		{
-			result[String(item[key])] = item;
-			return result;
-		},
-		{} as Record<string, T>,
-	);
+	return array.reduce<Record<string, T>>((result, item) =>
+	{
+		result[String(item[key])] = item;
+		return result;
+	}, {});
 }
 
 function invert(obj: Record<string, string>): Record<string, string>
 {
-	return Object.entries(obj).reduce(
-		(result, [key, value]) =>
-		{
-			result[value] = key;
-			return result;
-		},
-		{} as Record<string, string>,
-	);
+	return Object.entries(obj).reduce<Record<string, string>>((result, [key, value]) =>
+	{
+		result[value] = key;
+		return result;
+	}, {});
 }
 
 function mapValues<T, U>(obj: Record<string, T>, fn: (value: T) => U): Record<string, U>
 {
-	return Object.entries(obj).reduce(
-		(result, [key, value]) =>
-		{
-			result[key] = fn(value);
-			return result;
-		},
-		{} as Record<string, U>,
-	);
+	return Object.entries(obj).reduce<Record<string, U>>((result, [key, value]) =>
+	{
+		result[key] = fn(value);
+		return result;
+	}, {});
 }
 
 export default class GameAnalysis
 {
-	private game: Game;
-	private rolesByName: Record<string, Role>;
-	private namesByRole: Record<string, string>;
-	private evilPlayers: string[];
-	private goodPlayers: string[];
-	private missions: Mission[];
+	private readonly game: Game;
+	private readonly rolesByName: Record<string, Role>;
+	private readonly namesByRole: Record<string, string>;
+	private readonly evilPlayers: string[];
+	private readonly goodPlayers: string[];
+	private readonly missions: Mission[];
 
 	constructor(game: Game, roleMap: Record<string, RoleInfo>)
 	{
@@ -186,7 +177,7 @@ export default class GameAnalysis
 		return false;
 	}
 
-	private badges =
+	private readonly badges =
 	{
 		cleanSweep: (): Badge | false =>
 		{

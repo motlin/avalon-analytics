@@ -4,6 +4,13 @@ import {resetPersonService} from '../../services/person';
 import {db, setupDb} from '@/db';
 import {ExportPage} from './ExportPage';
 
+/** Read a text form field, treating a missing field or a file upload as empty. */
+function getFormText(formData: FormData, name: string): string
+{
+	const value = formData.get(name);
+	return typeof value === 'string' ? value : '';
+}
+
 export const adminRoutes = [
 	route('/admin/export', [ExportPage]),
 	route('/admin/map-uid', async ({request}) =>
@@ -19,10 +26,10 @@ export const adminRoutes = [
 		}
 
 		const formData = await request.formData();
-		const uid = formData.get('uid') as string;
-		const personId = formData.get('personId') as string;
-		const newPersonName = formData.get('newPersonName') as string;
-		const redirectTo = formData.get('redirectTo') as string;
+		const uid = getFormText(formData, 'uid');
+		const personId = getFormText(formData, 'personId');
+		const newPersonName = getFormText(formData, 'newPersonName');
+		const redirectTo = getFormText(formData, 'redirectTo');
 
 		if (!uid)
 		{
@@ -138,8 +145,8 @@ export const adminRoutes = [
 		}
 
 		const formData = await request.formData();
-		const uid = formData.get('uid') as string;
-		const redirectTo = formData.get('redirectTo') as string;
+		const uid = getFormText(formData, 'uid');
+		const redirectTo = getFormText(formData, 'redirectTo');
 
 		if (!uid)
 		{

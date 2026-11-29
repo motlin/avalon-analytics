@@ -56,9 +56,22 @@ The component automatically hides role information when:
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const createMockAvalon = (isGameInProgress: boolean = false, roleData: any = {}, initialEvents: string[] = []) =>
+interface MockRoleData
 {
-	let eventCallback: ((event: string, ...args: any[]) => void) | null = null;
+	name?: string;
+	team?: string;
+	description?: string;
+	assassin?: boolean;
+	sees?: string[];
+}
+
+const createMockAvalon = (
+	isGameInProgress: boolean = false,
+	roleData: MockRoleData = {},
+	initialEvents: string[] = [],
+) =>
+{
+	let eventCallback: ((event: string, ...args: unknown[]) => void) | null = null;
 
 	return {
 		user:
@@ -79,14 +92,14 @@ const createMockAvalon = (isGameInProgress: boolean = false, roleData: any = {},
 			{
 				role:
 				{
-					name: roleData.name || 'Loyal Servant of Arthur',
-					team: roleData.team || 'good',
+					name: roleData.name ?? 'Loyal Servant of Arthur',
+					team: roleData.team ?? 'good',
 					description:
-						roleData.description ||
+						roleData.description ??
 						'You are a loyal servant of Arthur. You must help the good team succeed on 3 missions.',
 				},
-				assassin: roleData.assassin || false,
-				sees: roleData.sees || [],
+				assassin: roleData.assassin ?? false,
+				sees: roleData.sees ?? [],
 			},
 		},
 		globalStats:
@@ -95,7 +108,7 @@ const createMockAvalon = (isGameInProgress: boolean = false, roleData: any = {},
 			good_wins: 8200,
 		},
 		isGameInProgress,
-		onEvent: (callback: (event: string, ...args: any[]) => void) =>
+		onEvent: (callback: (event: string, ...args: unknown[]) => void) =>
 		{
 			eventCallback = callback;
 
@@ -116,7 +129,7 @@ const createMockAvalon = (isGameInProgress: boolean = false, roleData: any = {},
 				eventCallback = null;
 			};
 		},
-		triggerEvent: (event: string, ...args: any[]) =>
+		triggerEvent: (event: string, ...args: unknown[]) =>
 		{
 			if (eventCallback)
 			{
@@ -217,43 +230,55 @@ export const RoleSeesNoOne: Story =
 	},
 };
 
-export const InteractiveExample: Story =
+const InteractiveExampleDemo = () =>
 {
-	render: () =>
-	{
-		const [mockAvalon] = useState(() =>
-			createMockAvalon(
-				true,
-				{
-					name: 'PERCIVAL',
-					team: 'good',
-					description: 'You are Percival. You see Merlin and Morgana, but you do not know which is which.',
-					sees: ['MERLIN', 'MORGANA'],
-				},
-			),
-		);
+	const [mockAvalon] = useState(() =>
+		createMockAvalon(
+			true,
+			{
+				name: 'PERCIVAL',
+				team: 'good',
+				description: 'You are Percival. You see Merlin and Morgana, but you do not know which is which.',
+				sees: ['MERLIN', 'MORGANA'],
+			},
+		),
+	);
 
-		return (
-			<div>
-				<div
-					style={
+	return (
+		<div>
+			<div
+				style={
+				{
+					marginBottom: '16px',
+				}}
+			>
+				<button
+					onClick={() =>
 					{
-						marginBottom: '16px',
+						mockAvalon.triggerEvent('show-role');
 					}}
 				>
-					<button onClick={() => mockAvalon.triggerEvent('show-role')}>Show Role Modal</button>
-					<button
-						onClick={() => mockAvalon.triggerEvent('GAME_ENDED')}
-						style={
-						{
-							marginLeft: '8px',
-						}}
-					>
-						Close Modal (Game Ended)
-					</button>
-				</div>
-				<ViewRoleButton avalon={mockAvalon} />
+					Show Role Modal
+				</button>
+				<button
+					onClick={() =>
+					{
+						mockAvalon.triggerEvent('GAME_ENDED');
+					}}
+					style={
+					{
+						marginLeft: '8px',
+					}}
+				>
+					Close Modal (Game Ended)
+				</button>
 			</div>
-		);
-	},
+			<ViewRoleButton avalon={mockAvalon} />
+		</div>
+	);
+};
+
+export const InteractiveExample: Story =
+{
+	render: () => <InteractiveExampleDemo />,
 };

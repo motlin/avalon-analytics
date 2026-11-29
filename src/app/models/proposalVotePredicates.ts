@@ -94,7 +94,7 @@ function getTrustedPlayersOnMission(context: ProposalVoteContext): string[]
 
 	// Sort by player index (order in game)
 	const playerOrder = context.game.players.map((p) => p.name);
-	return [...trustedPlayersSet].sort((a, b) => playerOrder.indexOf(a) - playerOrder.indexOf(b));
+	return [...trustedPlayersSet].toSorted((a, b) => playerOrder.indexOf(a) - playerOrder.indexOf(b));
 }
 
 /**
@@ -159,7 +159,7 @@ function findPlayerWithRole(context: ProposalVoteContext, targetRole: string): s
 
 function getEarlierProposalWithSameTeam(context: ProposalVoteContext): EarlierProposalInfo | null
 {
-	const currentTeamSorted = [...context.proposal.team].sort();
+	const currentTeamSorted = [...context.proposal.team].toSorted();
 
 	// Search all previous proposals in reverse order (most recent first)
 	for (let missionIndex = context.missionNumber; missionIndex >= 0; missionIndex--)
@@ -171,7 +171,7 @@ function getEarlierProposalWithSameTeam(context: ProposalVoteContext): EarlierPr
 		for (let proposalIndex = proposalLimit - 1; proposalIndex >= 0; proposalIndex--)
 		{
 			const proposal = mission.proposals[proposalIndex];
-			const proposalTeamSorted = [...proposal.team].sort();
+			const proposalTeamSorted = [...proposal.team].toSorted();
 
 			if (
 				currentTeamSorted.length === proposalTeamSorted.length &&
@@ -808,7 +808,7 @@ interface FailedMissionInfo
 function getPreviousFailedMissionsWithSamePlayers(context: ProposalVoteContext): FailedMissionInfo[]
 {
 	const voterName = context.voterName;
-	const currentTeamWithoutVoter = context.proposal.team.filter((name) => name !== voterName);
+	const currentTeamWithoutVoter = new Set(context.proposal.team.filter((name) => name !== voterName));
 
 	const failedMissions: FailedMissionInfo[] = [];
 
@@ -821,13 +821,13 @@ function getPreviousFailedMissionsWithSamePlayers(context: ProposalVoteContext):
 		if (mission.state !== 'FAIL') continue;
 
 		// Get the team from the last (approved) proposal of the failed mission
-		const lastProposal = mission.proposals[mission.proposals.length - 1];
-		if (!lastProposal || lastProposal.state !== 'APPROVED') continue;
+		const lastProposal = mission.proposals.at(-1);
+		if (lastProposal?.state !== 'APPROVED') continue;
 
 		const failedTeamWithoutVoter = lastProposal.team.filter((name) => name !== voterName);
 
 		// Check if current team (without voter) contains all players from the failed team (without voter)
-		const containsAllFailedPlayers = failedTeamWithoutVoter.every((name) => currentTeamWithoutVoter.includes(name));
+		const containsAllFailedPlayers = failedTeamWithoutVoter.every((name) => currentTeamWithoutVoter.has(name));
 
 		if (containsAllFailedPlayers)
 		{

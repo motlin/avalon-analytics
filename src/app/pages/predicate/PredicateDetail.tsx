@@ -125,7 +125,12 @@ function formatPredicateName(name: string): string
  * Predicate detail page that displays a leaderboard of all players ranked by their rate for a specific predicate.
  * Route: /predicate/:predicateName
  */
-export async function PredicateDetail({params}: RequestInfo)
+export async function PredicateDetail({
+	params,
+}: RequestInfo<
+{
+	predicateName: string;
+}>)
 {
 	const predicateName = decodeURIComponent(params.predicateName);
 

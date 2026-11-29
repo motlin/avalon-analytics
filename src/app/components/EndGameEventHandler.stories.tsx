@@ -239,7 +239,10 @@ const createMockAvalon = (gameOutcome: 'GOOD_WIN' | 'EVIL_WIN' | 'CANCELED', ass
 			// Automatically trigger GAME_ENDED event
 			setTimeout(() =>
 			{
-				eventListeners.forEach((listener) => listener('GAME_ENDED'));
+				eventListeners.forEach((listener) =>
+				{
+					listener('GAME_ENDED');
+				});
 			}, 100);
 
 			return () =>
@@ -253,7 +256,10 @@ const createMockAvalon = (gameOutcome: 'GOOD_WIN' | 'EVIL_WIN' | 'CANCELED', ass
 		},
 		triggerEvent: (event: string) =>
 		{
-			eventListeners.forEach((listener) => listener(event));
+			eventListeners.forEach((listener) =>
+			{
+				listener(event);
+			});
 		},
 	};
 };
@@ -344,9 +350,19 @@ export const InteractiveControls: Story =
 						marginBottom: '16px',
 					}}
 				>
-					<button onClick={() => mockAvalon.triggerEvent('GAME_ENDED')}>Show End Game Dialog</button>
 					<button
-						onClick={() => mockAvalon.triggerEvent('GAME_STARTED')}
+						onClick={() =>
+						{
+							mockAvalon.triggerEvent('GAME_ENDED');
+						}}
+					>
+						Show End Game Dialog
+					</button>
+					<button
+						onClick={() =>
+						{
+							mockAvalon.triggerEvent('GAME_STARTED');
+						}}
 						style={
 						{
 							marginLeft: '8px',

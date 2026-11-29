@@ -4,9 +4,7 @@ import {beforeEach, describe, expect, it} from 'vite-plus/test';
 import {setupDb} from '../db';
 import {suppressExpectedErrors} from './testUtils';
 
-// ⚠️ Skipped due to upstream Prisma WASM incompatibility with vitest-pool-workers
-// See: https://github.com/cloudflare/workers-sdk/issues/5685
-describe.skip('High Water Mark', () =>
+describe('High Water Mark', () =>
 {
 	let db: PrismaClient;
 
@@ -84,7 +82,7 @@ describe.skip('High Water Mark', () =>
 						},
 					},
 				),
-			).rejects.toThrow();
+			).rejects.toThrow(/unique constraint failed/i);
 
 			// Verify only one row exists
 			const count = await db.gameIngestionState.count();

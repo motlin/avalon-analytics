@@ -44,7 +44,11 @@ function analyzeRarities(): Map<Rarity, RarityStats>
 	for (const [predicateName, fireCount] of Object.entries(PREDICATE_FIRE_COUNTS))
 	{
 		const rarity = getRarityForFireCount(fireCount);
-		const tierStats = stats.get(rarity)!;
+		const tierStats = stats.get(rarity);
+		if (!tierStats)
+		{
+			throw new Error(`No rarity tier ${rarity} for predicate ${predicateName}`);
+		}
 
 		tierStats.predicateCount++;
 		tierStats.totalFires += fireCount;
@@ -87,7 +91,7 @@ function main()
 	console.log('Rarity      | Rules | Total Fires | Avg Fires/Rule');
 	console.log('------------|-------|-------------|---------------');
 
-	const sortedTiers = [...stats.entries()].sort((a, b) => RARITY_ORDER[a[0]] - RARITY_ORDER[b[0]]);
+	const sortedTiers = [...stats.entries()].toSorted((a, b) => RARITY_ORDER[a[0]] - RARITY_ORDER[b[0]]);
 
 	for (const [rarity, tierStats] of sortedTiers)
 	{

@@ -69,9 +69,9 @@ export async function PredicateList()
 		);
 
 		const playerCountMap = new Map<string, number>();
-		for (const count of playerCounts)
+		for (const {predicateName, _count: playerCount} of playerCounts)
 		{
-			playerCountMap.set(count.predicateName, count._count.personId);
+			playerCountMap.set(predicateName, playerCount.personId);
 		}
 
 		// Build predicate list entries

@@ -11,6 +11,11 @@ export interface GameLogFile
 	filePath: string;
 }
 
+function isVisible(entry: fs.Dirent): boolean
+{
+	return !entry.name.startsWith('.');
+}
+
 /**
  * List every game log under `logsDir`, which holds one directory per server
  * (`logs/georgyo-avalon/`, `logs/avalon-cool/`), sorted by firebaseKey so the
@@ -19,8 +24,6 @@ export interface GameLogFile
  */
 export function listGameLogFiles(logsDir: string): GameLogFile[]
 {
-	const isVisible = (entry: fs.Dirent) => !entry.name.startsWith('.');
-
 	return fs
 		.readdirSync(
 			logsDir,
@@ -52,5 +55,5 @@ export function listGameLogFiles(logsDir: string): GameLogFile[]
 					filePath: path.join(serverPath, entry.name),
 				}));
 		})
-		.sort((a, b) => a.firebaseKey.localeCompare(b.firebaseKey));
+		.toSorted((a, b) => a.firebaseKey.localeCompare(b.firebaseKey));
 }

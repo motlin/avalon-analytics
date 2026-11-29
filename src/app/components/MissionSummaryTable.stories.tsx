@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {MissionSummaryTable} from './MissionSummaryTable';
+import type {Game} from '../models/game';
 import {realGame, sampleGame} from '../test-data/realGameData';
 
 const meta: Meta<typeof MissionSummaryTable> =
@@ -63,6 +64,18 @@ When roles are revealed, the table becomes a powerful tool for understanding the
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const withoutRoles = (game: Game): Game => (
+{
+	...game,
+	outcome: game.outcome
+		?
+			{
+				...game.outcome,
+				roles: undefined,
+			}
+		: undefined,
+});
+
 export const RealGameComplete: Story =
 {
 	args:
@@ -75,15 +88,7 @@ export const RealGameNoRoles: Story =
 {
 	args:
 	{
-		game:
-		{
-			...realGame,
-			outcome:
-			{
-				...realGame.outcome!,
-				roles: undefined,
-			},
-		},
+		game: withoutRoles(realGame),
 	},
 };
 
@@ -100,15 +105,7 @@ export const SampleGameNoRoles: Story =
 {
 	args:
 	{
-		game:
-		{
-			...sampleGame,
-			outcome:
-			{
-				...sampleGame.outcome!,
-				roles: undefined,
-			},
-		},
+		game: withoutRoles(sampleGame),
 	},
 };
 

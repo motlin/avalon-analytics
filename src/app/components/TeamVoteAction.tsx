@@ -25,7 +25,7 @@ interface TeamVoteActionProps
 
 const TeamVoteAction: React.FC<TeamVoteActionProps> = ({avalon}) =>
 {
-	const hasVoted = avalon.lobby.game.currentProposal?.votes?.includes(avalon.user?.name) || false;
+	const hasVoted = avalon.lobby.game.currentProposal?.votes.includes(avalon.user.name) ?? false;
 
 	const [loadingState, setLoadingState] = useState(
 		{
@@ -47,7 +47,7 @@ const TeamVoteAction: React.FC<TeamVoteActionProps> = ({avalon}) =>
 	);
 
 	const proposer =
-		avalon.lobby.game.currentProposer === avalon.user?.name ? 'your' : avalon.lobby.game.currentProposer + "'s ";
+		avalon.lobby.game.currentProposer === avalon.user.name ? 'your' : avalon.lobby.game.currentProposer + "'s ";
 
 	const teamVote = (vote: boolean) =>
 	{
@@ -65,7 +65,7 @@ const TeamVoteAction: React.FC<TeamVoteActionProps> = ({avalon}) =>
 			[otherState]: true,
 		}));
 
-		avalon.voteTeam?.(vote).finally(() =>
+		void avalon.voteTeam?.(vote).finally(() =>
 		{
 			setLoadingState((prev) => (
 			{
@@ -80,12 +80,8 @@ const TeamVoteAction: React.FC<TeamVoteActionProps> = ({avalon}) =>
 			}));
 			setVotedState(
 				{
-					[myState]: true,
-					[otherState]: false,
-				} as
-				{
-					yes: boolean;
-					no: boolean;
+					yes: vote,
+					no: !vote,
 				},
 			);
 		});
@@ -94,16 +90,19 @@ const TeamVoteAction: React.FC<TeamVoteActionProps> = ({avalon}) =>
 	return (
 		<div className={styles.card}>
 			<div className={styles.cardTitle}>
-				Team Proposal Vote ({(avalon.lobby.game as any).currentProposalIdx + 1}/5)
+				Team Proposal Vote ({(avalon.lobby.game.currentProposalIdx ?? 0) + 1}/5)
 			</div>
 			<div className={styles.cardContent}>
 				<div className={styles.votingText}>
-					Voting for {proposer} team of {joinWithAnd(avalon.lobby.game.currentProposal?.team || [])}
+					Voting for {proposer} team of {joinWithAnd(avalon.lobby.game.currentProposal?.team ?? [])}
 				</div>
 				<div className={styles.buttonLayout}>
 					<button
 						className={`${styles.button} ${styles.approveButton} ${loadingState.yes ? styles.loading : ''}`}
-						onClick={() => teamVote(true)}
+						onClick={() =>
+						{
+							teamVote(true);
+						}}
 						disabled={disabledState.yes}
 					>
 						<span className={`${styles.icon} ${styles.greenIcon}`}>
@@ -113,7 +112,10 @@ const TeamVoteAction: React.FC<TeamVoteActionProps> = ({avalon}) =>
 					</button>
 					<button
 						className={`${styles.button} ${styles.rejectButton} ${loadingState.no ? styles.loading : ''}`}
-						onClick={() => teamVote(false)}
+						onClick={() =>
+						{
+							teamVote(false);
+						}}
 						disabled={disabledState.no}
 					>
 						<span className={`${styles.icon} ${styles.redIcon}`}>

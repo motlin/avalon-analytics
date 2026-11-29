@@ -89,9 +89,7 @@ export function ApprovalWinChart({regression, minimumGames}: ApprovalWinChartPro
 	const approvalRates = points.map((point) => point.approvalRate);
 	const lineStart = Math.min(...approvalRates);
 	const lineEnd = Math.max(...approvalRates);
-	const winRateAt = (approvalRate: number) => trendLine!.slope * approvalRate + trendLine!.intercept;
-
-	const byApprovalRate = [...points].sort((a, b) => b.approvalRate - a.approvalRate);
+	const byApprovalRate = points.toSorted((a, b) => b.approvalRate - a.approvalRate);
 
 	return (
 		<div className={styles.container}>
@@ -112,6 +110,7 @@ export function ApprovalWinChart({regression, minimumGames}: ApprovalWinChartPro
 			<svg
 				className={styles.chart}
 				viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+				// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an inline <svg> chart cannot be an <img>; role="img" with aria-label is the accessible pattern
 				role="img"
 				aria-label="Proposal approval rate against win rate, one dot per player"
 			>
@@ -171,9 +170,9 @@ export function ApprovalWinChart({regression, minimumGames}: ApprovalWinChartPro
 						className={styles.trendLine}
 						clipPath="url(#approval-win-plot)"
 						x1={xOf(lineStart)}
-						y1={yOf(winRateAt(lineStart))}
+						y1={yOf(trendLine.slope * lineStart + trendLine.intercept)}
 						x2={xOf(lineEnd)}
-						y2={yOf(winRateAt(lineEnd))}
+						y2={yOf(trendLine.slope * lineEnd + trendLine.intercept)}
 					/>
 				)}
 			</svg>

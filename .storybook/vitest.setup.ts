@@ -13,17 +13,10 @@ if (typeof window !== 'undefined')
 	globalThis.React = React;
 	globalThis.ReactDOM = ReactDOM;
 }
-if (typeof window !== 'undefined')
-{
-	(window as any).React = React;
-}
 
 const annotations = setProjectAnnotations([globalStorybookConfig]);
 
 beforeAll(async () =>
 {
-	if (annotations.beforeAll)
-	{
-		await annotations.beforeAll();
-	}
+	await annotations.beforeAll();
 });

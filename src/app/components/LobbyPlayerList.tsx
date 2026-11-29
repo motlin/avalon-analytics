@@ -17,7 +17,7 @@ import
 	verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import {CSS} from '@dnd-kit/utilities';
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import styles from './LobbyPlayerList.module.css';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faBars, faStar, faUser, faTimes, faHourglass} from '@fortawesome/free-solid-svg-icons';
@@ -62,7 +62,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
 
 	const getPlayerIcon = () =>
 	{
-		if (avalon.lobby.admin && player === avalon.lobby.admin.name)
+		if (player === avalon.lobby.admin?.name)
 		{
 			return <FontAwesomeIcon icon={faStar} />;
 		}
@@ -90,7 +90,10 @@ const SortableItem: React.FC<SortableItemProps> = ({
 			{isKickable && (
 				<button
 					className={`${styles.kickButton} ${playersBeingKicked.includes(player) ? styles.loading : ''}`}
-					onClick={() => onKickPlayerConfirm(player)}
+					onClick={() =>
+					{
+						onKickPlayerConfirm(player);
+					}}
 					disabled={playersBeingKicked.includes(player)}
 				>
 					{playersBeingKicked.includes(player) ? (
@@ -107,6 +110,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
 const LobbyPlayerList: React.FC<LobbyPlayerListProps> = ({avalon}) =>
 {
 	const [playerList, setPlayerList] = useState<string[]>(avalon.config.playerList ?? []);
+	const [syncedPlayerList, setSyncedPlayerList] = useState(avalon.config.playerList);
 	const [kickPlayerDialog, setKickPlayerDialog] = useState(false);
 	const [playerToKick, setPlayerToKick] = useState('');
 	const [playersBeingKicked, setPlayersBeingKicked] = useState<string[]>([]);
@@ -124,13 +128,14 @@ const LobbyPlayerList: React.FC<LobbyPlayerListProps> = ({avalon}) =>
 	const canDrag = !!(avalon.isAdmin && !avalon.isGameInProgress);
 
 	// Update local state when avalon.config.playerList changes
-	useEffect(() =>
+	if (syncedPlayerList !== avalon.config.playerList)
 	{
+		setSyncedPlayerList(avalon.config.playerList);
 		if (avalon.config.playerList)
 		{
 			setPlayerList(avalon.config.playerList);
 		}
-	}, [avalon.config.playerList]);
+	}
 
 	const handleDragEnd = (event: DragEndEvent) =>
 	{
@@ -140,8 +145,8 @@ const LobbyPlayerList: React.FC<LobbyPlayerListProps> = ({avalon}) =>
 		{
 			setPlayerList((items) =>
 			{
-				const oldIndex = items.indexOf(active.id as string);
-				const newIndex = items.indexOf(over?.id as string);
+				const oldIndex = items.findIndex((item) => item === active.id);
+				const newIndex = items.findIndex((item) => item === over?.id);
 				const newList = arrayMove(items, oldIndex, newIndex);
 
 				if (avalon.config.sortList)
@@ -195,7 +200,13 @@ const LobbyPlayerList: React.FC<LobbyPlayerListProps> = ({avalon}) =>
 						</div>
 						<div className={styles.dialogContent}>Do you wish to kick {playerToKick} from the lobby?</div>
 						<div className={styles.dialogActions}>
-							<button className={styles.kickConfirmButton} onClick={() => handleKickPlayer(playerToKick)}>
+							<button
+								className={styles.kickConfirmButton}
+								onClick={() =>
+								{
+									void handleKickPlayer(playerToKick);
+								}}
+							>
 								Kick {playerToKick}
 							</button>
 							<button className={styles.cancelButton} onClick={handleCancelKick}>

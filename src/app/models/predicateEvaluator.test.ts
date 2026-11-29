@@ -11,6 +11,13 @@ import {aggregateResultsByPlayerAndPredicate, evaluateGamePredicates, getAllResu
 // Test Fixtures
 // ============================================================================
 
+function summarize(evaluationResults: PredicateEvaluationResult[], predicateName: string): string[]
+{
+	return evaluationResults
+		.filter((result) => result.predicateName === predicateName && result.isRelevant)
+		.map((result) => `${result.playerName}:${result.fired}`);
+}
+
 function createTestGame(options: {
 	players: Array<
 	{
@@ -486,7 +493,7 @@ describe('fired condition', () =>
 
 		// When isRelevant is false, fired must also be false
 		const irrelevantResults = allResults.filter((r) => !r.isRelevant);
-		expect(irrelevantResults.every((r) => r.fired === false)).toBe(true);
+		expect(irrelevantResults.every((r) => !r.fired)).toBe(true);
 	});
 
 	it('can have fired=false even when isRelevant=true', () =>
@@ -631,11 +638,6 @@ describe('fired condition', () =>
 		);
 
 		const results = evaluateGamePredicates(game);
-		const summarize = (evaluationResults: PredicateEvaluationResult[], predicateName: string) =>
-			evaluationResults
-				.filter((result) => result.predicateName === predicateName && result.isRelevant)
-				.map((result) => `${result.playerName}:${result.fired}`);
-
 		expect(
 			{
 				surplusApprovals: summarize(results.proposalResults, 'Proposal approved with more votes than required'),

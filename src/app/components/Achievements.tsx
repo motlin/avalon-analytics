@@ -4,6 +4,7 @@ import styles from './Achievements.module.css';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faTrophy} from '@fortawesome/free-solid-svg-icons';
 import type {AvalonApi} from './types';
+import type {Player} from '../models/game';
 
 interface Badge
 {
@@ -25,10 +26,14 @@ const Achievements: React.FC<AchievementsProps> = ({avalon}) =>
 		const gameWithPlayerNames =
 		{
 			...avalon.game,
-			players: (avalon.game.players as any[]).map((p: any) => (typeof p === 'string' ? p : p.name)),
+			players: avalon.game.players.map((p: string | Player) => (typeof p === 'string' ? p : p.name)),
 		};
 
-		const gameAnalysis = new GameAnalysis(gameWithPlayerNames as any, avalon.config.roleMap);
+		const gameAnalysis = new GameAnalysis(
+			// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- GameAnalysis requires outcome.roles and mission.numFails, which the live game type marks optional; a finished game (checked above) always has them
+			gameWithPlayerNames as ConstructorParameters<typeof GameAnalysis>[0],
+			avalon.config.roleMap,
+		);
 		return gameAnalysis.getBadges();
 	};
 

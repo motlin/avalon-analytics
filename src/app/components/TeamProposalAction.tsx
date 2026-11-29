@@ -20,7 +20,7 @@ const TeamProposalAction: React.FC<TeamProposalActionProps> = ({avalon, playerLi
 		avalon.proposeTeam?.(playerList);
 	};
 
-	const isCurrentProposer = avalon.lobby.game.currentProposer === avalon.user?.name;
+	const isCurrentProposer = avalon.lobby.game.currentProposer === avalon.user.name;
 
 	return (
 		<div className={styles.card}>

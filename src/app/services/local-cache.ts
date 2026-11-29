@@ -1,18 +1,27 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import type {Game} from '../models/game';
+import {z} from 'zod';
+import {type Game, GameSchema} from '../models/game';
+
+// A cached game is JSON.stringify(game), so its dates are ISO strings rather than Firestore timestamps.
+const CachedGameSchema = GameSchema.extend(
+	{
+		timeCreated: z.coerce.date(),
+		timeFinished: z.coerce.date().optional(),
+	},
+);
 
 class LocalCacheService
 {
-	private cacheDirectory: string;
+	private readonly cacheDirectory: string;
 
 	constructor(cacheDirectory?: string)
 	{
 		const defaultCacheDir = process.env.XDG_CACHE_HOME
 			? path.join(process.env.XDG_CACHE_HOME, 'avalon-analytics', 'games')
 			: path.join(os.homedir(), '.cache', 'avalon-analytics', 'games');
-		this.cacheDirectory = cacheDirectory || defaultCacheDir;
+		this.cacheDirectory = cacheDirectory ?? defaultCacheDir;
 	}
 
 	private getFilePathForGame(gameId: string, timeCreated?: Date): string
@@ -65,7 +74,7 @@ class LocalCacheService
 		{
 			const filePath = this.getFilePathForGame(gameId);
 			const content = fs.readFileSync(filePath, 'utf-8');
-			return JSON.parse(content) as Game;
+			return CachedGameSchema.parse(JSON.parse(content));
 		}
 		catch
 		{
@@ -106,13 +115,10 @@ class LocalCacheService
 	}
 }
 
-let localCacheService: LocalCacheService;
+let localCacheService: LocalCacheService | undefined;
 
 export function getLocalCacheService(): LocalCacheService
 {
-	if (!localCacheService)
-	{
-		localCacheService = new LocalCacheService();
-	}
+	localCacheService ??= new LocalCacheService();
 	return localCacheService;
 }

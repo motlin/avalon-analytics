@@ -2,7 +2,7 @@ import React from 'react';
 
 interface MissionResultEventHandlerProps
 {
-	avalon: any;
+	avalon: unknown;
 }
 
 const MissionResultEventHandler: React.FC<MissionResultEventHandlerProps> = () =>

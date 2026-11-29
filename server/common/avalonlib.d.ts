@@ -9,5 +9,3 @@ export interface Role
 	filler?: boolean;
 	assassinationPriority?: number;
 }
-
-export function getMissionPhases(playerCount: number): any[];
