@@ -20,6 +20,7 @@
 			"files": [
 				"pnpm-workspace.yaml",
 				".yamllint.yaml",
+				".github/dependabot.yml",
 				".github/workflows/merge-group.yml",
 				".github/workflows/pull-request.yml",
 				".github/workflows/push.yml"
