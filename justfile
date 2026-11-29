@@ -26,21 +26,21 @@ clean:
 dev: install import-games-local
     pnpm run dev
 
-# `pnpm run format`
+# `pnpm run fmt`
 lint: install
-    pnpm run format
+    pnpm run fmt
 
-# `pnpm run eslint:ci`
+# `pnpm exec eslint . --format json --output-file eslint_report.json`
 lint-ci: install-ci
-    pnpm run eslint:ci
+    pnpm exec eslint . --format json --output-file eslint_report.json
 
-# `pnpm run test:run`
+# `pnpm exec vp run test:run`
 test: install
-    pnpm run test:run
+    pnpm exec vp run test:run
 
-# `pnpm run test:run`
+# `pnpm exec vp run test:run`
 test-ci: generate-ci
-    pnpm run test:run
+    pnpm exec vp run test:run
 
 # `uv tool run pre-commit run --all-files`
 hooks:
@@ -54,23 +54,23 @@ build: install
 build-ci: install-ci
     pnpm run build
 
-# `pnpm run format`
+# `pnpm run fmt`
 format: install
     pre-commit run just-fmt --all-files
-    pnpm run format
+    pnpm run fmt
 
-# `pnpm run format:ci`
+# `pnpm run fmt:ci`
 format-ci: install-ci
     pre-commit run just-fmt --all-files
-    pnpm run format:ci
+    pnpm run fmt:ci
 
-# `pnpm run typecheck:ci`
+# `pnpm run typecheck`
 typecheck: install generate
-    pnpm run typecheck:ci
+    pnpm run typecheck
 
-# `pnpm run typecheck:ci`
+# `pnpm run typecheck`
 typecheck-ci: install-ci generate-ci
-    pnpm run typecheck:ci
+    pnpm run typecheck
 
 # Run install, build, test, lint, and pre-commit hooks in sequence
 precommit: generate lint format hooks typecheck build-ci test storybook-tests

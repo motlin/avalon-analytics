@@ -19,6 +19,33 @@ export default defineConfig(
 			tailwindcss(),
 		],
 		envPrefix: 'FIREBASE_',
+		run:
+		{
+			tasks:
+			{
+				check:
+				{
+					// Formatting belongs to oxfmt-next-line (`pnpm run fmt`); the bundled formatter has no next-line brace style.
+					command: 'vp check --no-fmt',
+					// Type-aware lint needs the generated Prisma client and Wrangler types.
+					dependsOn: ['generate'],
+				},
+				'test:run':
+				{
+					command: 'node node_modules/vitest/dist/cli.js run',
+					cache:
+					{
+						input: [
+							{
+								auto: true,
+							},
+							'!node_modules/.vitest-cache/**',
+						],
+						output: [],
+					},
+				},
+			},
+		},
 		server:
 		{
 			allowedHosts: process.env['VITE_ALLOWED_HOSTS']?.split(',').filter(Boolean) ?? [],
