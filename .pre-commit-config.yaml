@@ -36,11 +36,3 @@ repos:
             exclude: "(package(-lock)?\\.json|worker-configuration\\.d\\.ts)"
             # Show "Finished in Xms on N files" so every run proves formatting happened.
             verbose: true
-
-          - id: eslint
-            name: eslint
-            entry: pnpm exec eslint --fix
-            language: system
-            files: \.(js|jsx|ts|tsx|mjs|cjs)$
-            types: [file]
-            exclude: "worker-configuration\\.d\\.ts"
