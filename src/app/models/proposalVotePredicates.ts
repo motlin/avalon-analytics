@@ -623,6 +623,22 @@ export const OnProposalButDidntVoteForItEarlyGameProposalVotePredicate: Proposal
 	},
 };
 
+// 🗳️ On Approved Team But Voted Against It
+export const OnApprovedTeamButVotedAgainstProposalVotePredicate: ProposalVotePredicate =
+{
+	name: 'Voted against an approved team that included them',
+	rarity: 'uncommon',
+	interestingRoles: 'all',
+	isRelevant: (context) => context.proposal.state === 'APPROVED' && teamIncludesPlayer(context, context.voterName),
+	isWeird: (context) => !context.votedYes,
+	isWorthCommentary: () => true,
+	getCommentary: (context) =>
+	{
+		const role = toDisplayRole(getPlayerRole(context, context.voterName));
+		return `${getRoleEmoji(role)} ${role} ${context.voterName} voted against a team that included them, and it was approved anyway.`;
+	},
+};
+
 // 🔄 Switched Vote From Identical Earlier Proposal
 export const SwitchedVoteProposalVotePredicate: ProposalVotePredicate =
 {
@@ -936,6 +952,7 @@ export const PROPOSAL_VOTE_PREDICATES: ProposalVotePredicate[] = [
 	PercivalVotedForBothPredicate, // 2233 fires
 	PercivalProtestVotedMultipleEvilPredicate, // new - no fire count data yet
 	MerlinApprovedMultipleVisibleEvilPredicate, // new - no fire count data yet
+	OnApprovedTeamButVotedAgainstProposalVotePredicate, // new - no fire count data yet
 	OffTeamApproveOneEvilProposalVotePredicate, // 4449 fires
 	EvilVotedAgainstEvilPredicate, // 7764 fires
 	MerlinVotedForMorganaPredicate, // 8440 fires

@@ -557,6 +557,100 @@ describe('fired condition', () =>
 			expect(typeof result.predicateName).toBe('string');
 		}
 	});
+
+	it('tracks approved proposals with surplus approvals and team members who voted against', () =>
+	{
+		const game = createTestGame(
+			{
+				players: [
+					{
+						uid: 'u1',
+						name: 'Alice',
+						role: 'MERLIN',
+					},
+					{
+						uid: 'u2',
+						name: 'Bob',
+						role: 'ASSASSIN',
+					},
+					{
+						uid: 'u3',
+						name: 'Carol',
+						role: 'PERCIVAL',
+					},
+					{
+						uid: 'u4',
+						name: 'Dave',
+						role: 'MORGANA',
+					},
+					{
+						uid: 'u5',
+						name: 'Eve',
+						role: 'LOYAL FOLLOWER',
+					},
+				],
+				missions: [
+					{
+						failsRequired: 1,
+						teamSize: 2,
+						proposals: [
+							{
+								proposer: 'Eve',
+								team: ['Eve', 'Dave'],
+								votes: ['Eve'],
+								state: 'REJECTED',
+							},
+							{
+								// Four approvals when three were required, and Bob voted against his own team
+								proposer: 'Alice',
+								team: ['Alice', 'Bob'],
+								votes: ['Alice', 'Carol', 'Dave', 'Eve'],
+								state: 'APPROVED',
+							},
+						],
+						state: 'SUCCESS',
+						team: ['Alice', 'Bob'],
+					},
+					{
+						failsRequired: 1,
+						teamSize: 2,
+						proposals: [
+							{
+								// Exactly the three approvals required, and the whole team approved
+								proposer: 'Bob',
+								team: ['Bob', 'Carol'],
+								votes: ['Bob', 'Carol', 'Dave'],
+								state: 'APPROVED',
+							},
+						],
+						state: 'SUCCESS',
+						team: ['Bob', 'Carol'],
+					},
+				],
+			},
+		);
+
+		const results = evaluateGamePredicates(game);
+		const summarize = (evaluationResults: PredicateEvaluationResult[], predicateName: string) =>
+			evaluationResults
+				.filter((result) => result.predicateName === predicateName && result.isRelevant)
+				.map((result) => `${result.playerName}:${result.fired}`);
+
+		expect(
+			{
+				surplusApprovals: summarize(results.proposalResults, 'Proposal approved with more votes than required'),
+				teamDissent: summarize(
+					results.proposalVoteResults,
+					'Voted against an approved team that included them',
+				),
+			},
+		).toEqual(
+			{
+				surplusApprovals: ['Alice:true', 'Bob:false'],
+				teamDissent: ['Alice:false', 'Bob:true', 'Bob:false', 'Carol:false'],
+			},
+		);
+	});
 });
 
 // ============================================================================

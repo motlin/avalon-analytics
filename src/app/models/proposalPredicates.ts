@@ -814,6 +814,29 @@ export const NoDreamTeamPredicate: ProposalPredicate =
 	},
 };
 
+// 🗳️ Approved With More Votes Than Required
+export const ApprovedWithSurplusVotesPredicate: ProposalPredicate =
+{
+	name: 'Proposal approved with more votes than required',
+	rarity: 'common',
+	interestingRoles: 'all',
+	hidden: true,
+	isRelevant: (context) => context.proposal.state === 'APPROVED',
+	isWeird: (context) =>
+	{
+		// A proposal passes on a strict majority of all players
+		const approvalsRequired = Math.floor(context.game.players.length / 2) + 1;
+		return context.proposal.votes.length > approvalsRequired;
+	},
+	isWorthCommentary: () => true,
+	getCommentary: (context) =>
+	{
+		const role = toDisplayRole(getLeaderRole(context));
+		const approvalsRequired = Math.floor(context.game.players.length / 2) + 1;
+		return `${getRoleEmoji(role)} ${role} ${context.proposal.proposer}'s proposal was approved with ${context.proposal.votes.length} votes when ${approvalsRequired} were required.`;
+	},
+};
+
 // ============================================================================
 // 📋 All Proposal Predicates
 // ============================================================================
@@ -850,6 +873,7 @@ export const PROPOSAL_PREDICATES: ProposalPredicate[] = [
 	NoDreamTeamPlusSelfPredicate, // 8786 fires
 	FirstAllGoodTeamPredicate, // 10342 fires
 	HammerPanderingPredicate, // 17389 fires
+	ApprovedWithSurplusVotesPredicate, // new - no fire count data yet
 ];
 
 // ============================================================================
