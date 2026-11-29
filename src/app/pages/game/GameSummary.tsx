@@ -7,6 +7,7 @@ import {LocalTimestamp} from '../../components/LocalTimestamp';
 import {MissionSummaryTable} from '../../components/MissionSummaryTable';
 import type {AvalonApi} from '../../components/types';
 import {type Game, GameSchema} from '../../models/game';
+import {gameServerSite} from '../../models/gameServer';
 import {db, setupDb} from '@/db';
 
 const ROLE_MAP: Record<
@@ -99,6 +100,7 @@ export async function GameSummary({params, request}: RequestInfo)
 	const url = new URL(request.url);
 	const showSecrets = url.searchParams.get('showSecrets') === 'true';
 	let game: Game | null = null;
+	let server: string | null = null;
 	let error: string | null = null;
 
 	try
@@ -119,6 +121,7 @@ export async function GameSummary({params, request}: RequestInfo)
 			if (parsed.success)
 			{
 				game = parsed.data;
+				server = rawGame.server;
 			}
 			else
 			{
@@ -211,6 +214,7 @@ export async function GameSummary({params, request}: RequestInfo)
 							— <LocalTimestamp isoString={game.timeFinished.toISOString()} showDate={false} />
 						</>
 					)}
+					{server && <> · {gameServerSite(server)}</>}
 				</div>
 			</div>
 

@@ -8,16 +8,18 @@
  * Options:
  *   --local       Use local D1 database instead of remote (default: remote)
  *   --dry-run     Show what would be done without executing
- *   --limit N     Limit number of games to fetch from Firestore
+ *   --limit N     Limit number of games to fetch from each server's Firestore
  *   --batch-size N  Number of games per SQL batch (default: 1000)
  *
- * This script fetches games from Firestore that aren't yet in D1
- * and inserts them via wrangler d1 execute.
+ * This script fetches games from every server's Firestore project that
+ * aren't yet in D1 and inserts them via wrangler d1 execute.
  */
 
 import {execSync} from 'child_process';
 import * as fs from 'fs';
 import {z} from 'zod';
+import type {GameServerId} from '../app/models/gameServer';
+import {buildInsertSQL} from './game-sql';
 
 const DATABASE_NAME = 'avalon-analytics-juicy-tyrannosaurus';
 const DEFAULT_BATCH_SIZE = 1000;
@@ -30,9 +32,13 @@ process.on('SIGINT', () =>
 	process.exit(1);
 });
 
-const FIREBASE_PROJECT_ID = 'georgyo-avalon';
-const FIREBASE_API_KEY = 'AIzaSyCwhCvO8NbTusBaHmHHnNT7yC0_11UL2RI';
-const FIRESTORE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents`;
+// Firebase web API keys are public: they ship in each site's client bundle.
+const FIREBASE_API_KEYS: Record<GameServerId, string> =
+{
+	'georgyo-avalon': 'AIzaSyCwhCvO8NbTusBaHmHHnNT7yC0_11UL2RI',
+	'avalon-cool': 'AIzaSyARX8d_fjzy7_wd4JUdFuOyxA9EwTICodc',
+};
+const SERVERS = Object.keys(FIREBASE_API_KEYS) as GameServerId[];
 
 interface Args
 {
@@ -200,17 +206,18 @@ async function getExistingGameIds(local: boolean): Promise<Set<string>>
 	return existingIds;
 }
 
-async function fetchGamesFromFirestore(limit: number | null): Promise<Record<string, unknown>[]>
+async function fetchGamesFromFirestore(server: GameServerId, limit: number | null): Promise<Record<string, unknown>[]>
 {
+	const baseUrl = `https://firestore.googleapis.com/v1/projects/${server}/databases/(default)/documents`;
 	const games: Record<string, unknown>[] = [];
 	let pageToken: string | undefined;
 	const pageSize = 100;
 
-	console.log('Fetching games from Firestore...');
+	console.log(`Fetching games from Firestore (${server})...`);
 
 	while (true)
 	{
-		let url = `${FIRESTORE_BASE_URL}/logs?pageSize=${pageSize}&orderBy=timeCreated desc&key=${FIREBASE_API_KEY}`;
+		let url = `${baseUrl}/logs?pageSize=${pageSize}&orderBy=timeCreated desc&key=${FIREBASE_API_KEYS[server]}`;
 		if (pageToken)
 		{
 			url += `&pageToken=${encodeURIComponent(pageToken)}`;
@@ -220,7 +227,7 @@ async function fetchGamesFromFirestore(limit: number | null): Promise<Record<str
 		if (!response.ok)
 		{
 			const errorText = await response.text();
-			throw new Error(`Firestore API error ${response.status}: ${errorText}`);
+			throw new Error(`Firestore API error ${response.status} (${server}): ${errorText}`);
 		}
 
 		const data = (await response.json()) as FirestoreListResponse;
@@ -232,7 +239,7 @@ async function fetchGamesFromFirestore(limit: number | null): Promise<Record<str
 				games.push(convertDocumentToObject(doc));
 				if (limit !== null && games.length >= limit)
 				{
-					console.log(`Fetched ${games.length} games from Firestore (limit reached)`);
+					console.log(`Fetched ${games.length} games from ${server} (limit reached)`);
 					return games;
 				}
 			}
@@ -247,47 +254,8 @@ async function fetchGamesFromFirestore(limit: number | null): Promise<Record<str
 		pageToken = data.nextPageToken;
 	}
 
-	console.log(`Fetched ${games.length} total games from Firestore`);
+	console.log(`Fetched ${games.length} total games from ${server}`);
 	return games;
-}
-
-function escapeSQL(str: string): string
-{
-	return str.replace(/'/g, "''");
-}
-
-function extractPlayerUids(game: Record<string, unknown>): string[]
-{
-	const players = game.players;
-	if (!Array.isArray(players))
-	{
-		return [];
-	}
-	return players
-		.map((p: {uid?: string}) => p.uid)
-		.filter((uid: string | undefined): uid is string => typeof uid === 'string');
-}
-
-function buildInsertSQL(firebaseKey: string, gameJson: Record<string, unknown>, createdAt: Date): string[]
-{
-	const jsonStr = escapeSQL(JSON.stringify(gameJson));
-	const createdAtStr = createdAt.toISOString();
-	const statements: string[] = [];
-
-	statements.push(
-		`INSERT OR IGNORE INTO "RawGameData" ("firebaseKey", "gameJson", "createdAt") VALUES ('${escapeSQL(firebaseKey)}', '${jsonStr}', '${createdAtStr}');`,
-	);
-
-	const playerUids = extractPlayerUids(gameJson);
-	for (const uid of playerUids)
-	{
-		const id = crypto.randomUUID();
-		statements.push(
-			`INSERT OR IGNORE INTO "PlayerGame" ("id", "playerUid", "firebaseKey", "createdAt") VALUES ('${escapeSQL(id)}', '${escapeSQL(uid)}', '${escapeSQL(firebaseKey)}', '${createdAtStr}');`,
-		);
-	}
-
-	return statements;
 }
 
 function executeSQLBatch(statements: string[], dryRun: boolean, local: boolean): void
@@ -353,13 +321,27 @@ async function main()
 	);
 
 	const existingIds = await getExistingGameIds(args.local);
-	const firestoreGames = await fetchGamesFromFirestore(args.limit);
-
-	const newGames = firestoreGames.filter((game) =>
+	const newGames: Array<
 	{
-		const gameId = game.id as string;
-		return !existingIds.has(gameId);
-	});
+		server: GameServerId;
+		game: Record<string, unknown>;
+	}> = [];
+	for (const server of SERVERS)
+	{
+		const firestoreGames = await fetchGamesFromFirestore(server, args.limit);
+		for (const game of firestoreGames)
+		{
+			if (!existingIds.has(game.id as string))
+			{
+				newGames.push(
+					{
+						server,
+						game,
+					},
+				);
+			}
+		}
+	}
 
 	console.log(`Found ${newGames.length} new games to ingest`);
 
@@ -377,11 +359,17 @@ async function main()
 	{
 		if (interrupted) break;
 
-		const game = newGames[index];
-		const gameId = game.id as string;
-
-		const createdAt = extractTimeCreated(game);
-		statements.push(...buildInsertSQL(gameId, game, createdAt));
+		const {server, game} = newGames[index];
+		statements.push(
+			...buildInsertSQL(
+				{
+					server,
+					firebaseKey: game.id as string,
+					gameJson: game,
+					createdAt: extractTimeCreated(game),
+				},
+			),
+		);
 		successCount++;
 
 		if (statements.length >= args.batchSize)
