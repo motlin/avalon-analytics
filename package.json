@@ -86,7 +86,6 @@
 		"tailwindcss": "^4.2.4",
 		"tsx": "^4.21.0",
 		"typescript": "^7.0.2",
-		"vibe-rules": "^0.3.91",
 		"vite": "catalog:",
 		"vite-plus": "catalog:",
 		"vitest": "catalog:",

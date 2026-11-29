@@ -3,8 +3,6 @@
 	// src/worker.tsx and the Storybook stories are detected by fallow's plugins.
 	// src/**/*.mdx covers Storybook docs pages, which the storybook plugin does not detect.
 	"entry": ["src/client.tsx", "src/scripts/*.ts", "src/**/*.mdx"],
-	// vibe-rules has no imports; whether to remove it is still an open question.
-	"ignoreDependencies": ["vibe-rules"],
 	// oxfmt-next-line is installed by mise, not from package.json.
 	"ignoreBinaries": ["oxfmt-next-line"],
 	"rules":
