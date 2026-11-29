@@ -1,9 +1,9 @@
 import React, {useState, useEffect} from 'react';
 import styles from './Toast.module.css';
 
-export type ToastType = 'success' | 'error' | 'warning' | 'info';
+type ToastType = 'success' | 'error' | 'warning' | 'info';
 
-export interface ToastProps
+interface ToastProps
 {
 	message: string;
 	type?: ToastType;

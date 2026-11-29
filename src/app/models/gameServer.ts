@@ -2,7 +2,7 @@
  * The deployments games are collected from. Each one is its own Firebase
  * project, so game logs and player accounts are separate per server.
  */
-export const GAME_SERVERS =
+const GAME_SERVERS =
 {
 	'georgyo-avalon':
 	{

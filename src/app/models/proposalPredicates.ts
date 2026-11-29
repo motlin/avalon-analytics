@@ -100,7 +100,7 @@ function findFirstProposalMatching(
 // ============================================================================
 
 // 🌟 First All Good Team
-export const FirstAllGoodTeamPredicate: ProposalPredicate =
+const FirstAllGoodTeamPredicate: ProposalPredicate =
 {
 	name: 'Proposed the first all good team',
 	rarity: 'common',
@@ -121,7 +121,7 @@ export const FirstAllGoodTeamPredicate: ProposalPredicate =
 };
 
 // 🌟 First All Good Team of Max Size
-export const FirstAllGoodTeamOfMaxSizePredicate: ProposalPredicate =
+const FirstAllGoodTeamOfMaxSizePredicate: ProposalPredicate =
 {
 	name: 'Proposed the first all good team of max size',
 	rarity: 'common',
@@ -151,7 +151,7 @@ export const FirstAllGoodTeamOfMaxSizePredicate: ProposalPredicate =
  * Percival correctly identified and proposed Merlin without also proposing Morgana.
  * This indicates Percival successfully distinguished between Merlin and Morgana.
  */
-export const PercivalProposingMerlinPredicate: ProposalPredicate =
+const PercivalProposingMerlinPredicate: ProposalPredicate =
 {
 	name: 'Percival proposed Merlin',
 	rarity: 'uncommon',
@@ -169,7 +169,7 @@ export const PercivalProposingMerlinPredicate: ProposalPredicate =
  * Percival incorrectly proposed Morgana without Merlin.
  * This indicates Percival was fooled by Morgana.
  */
-export const PercivalProposingMorganaPredicate: ProposalPredicate =
+const PercivalProposingMorganaPredicate: ProposalPredicate =
 {
 	name: 'Percival proposed Morgana',
 	rarity: 'uncommon',
@@ -187,7 +187,7 @@ export const PercivalProposingMorganaPredicate: ProposalPredicate =
  * Percival proposed both Merlin and Morgana, hedging their bet.
  * This is notably safer than guessing wrong.
  */
-export const PercivalProposingMerlinAndMorganaPredicate: ProposalPredicate =
+const PercivalProposingMerlinAndMorganaPredicate: ProposalPredicate =
 {
 	name: 'Percival proposed both Merlin and Morgana',
 	rarity: 'epic',
@@ -202,7 +202,7 @@ export const PercivalProposingMerlinAndMorganaPredicate: ProposalPredicate =
 };
 
 // 🧔 Percival Excluding Merlin (without Morgana in game)
-export const PercivalExcludingMerlinWithoutMorganaPredicate: ProposalPredicate =
+const PercivalExcludingMerlinWithoutMorganaPredicate: ProposalPredicate =
 {
 	name: 'Percival excluded Merlin despite knowing who Merlin is',
 	rarity: 'legendary',
@@ -217,7 +217,7 @@ export const PercivalExcludingMerlinWithoutMorganaPredicate: ProposalPredicate =
 };
 
 // 🧙 Merlin Proposing Morgana
-export const MerlinProposingMorganaPredicate: ProposalPredicate =
+const MerlinProposingMorganaPredicate: ProposalPredicate =
 {
 	name: 'Proposed a team with Morgana',
 	rarity: 'rare',
@@ -251,7 +251,7 @@ export const MerlinProposingMorganaPredicate: ProposalPredicate =
  * Morgana proposed Merlin on their team.
  * Morgana knows who Merlin is, so this is a deliberate inclusion.
  */
-export const MorganaProposingMerlinPredicate: ProposalPredicate =
+const MorganaProposingMerlinPredicate: ProposalPredicate =
 {
 	name: 'Morgana proposed a team with Merlin',
 	rarity: 'uncommon',
@@ -266,7 +266,7 @@ export const MorganaProposingMerlinPredicate: ProposalPredicate =
 };
 
 // 🎭 Merlin-Morgana Two Person Team
-export const MerlinMorganaTwoPredicate: ProposalPredicate =
+const MerlinMorganaTwoPredicate: ProposalPredicate =
 {
 	name: 'Proposed a team with just Merlin and Morgana',
 	rarity: 'epic',
@@ -282,7 +282,7 @@ export const MerlinMorganaTwoPredicate: ProposalPredicate =
 };
 
 // 🎯 Proposed Two Other Players (not including self)
-export const ProposedTwoOtherPlayersPredicate: ProposalPredicate =
+const ProposedTwoOtherPlayersPredicate: ProposalPredicate =
 {
 	name: 'Proposed a team with two other players',
 	rarity: 'uncommon',
@@ -298,7 +298,7 @@ export const ProposedTwoOtherPlayersPredicate: ProposalPredicate =
 };
 
 // 🎭 Merlin-Morgana-Self Three Person Team
-export const MerlinMorganaSelfPredicate: ProposalPredicate =
+const MerlinMorganaSelfPredicate: ProposalPredicate =
 {
 	name: 'Proposed a team with both Merlin and Morgana',
 	rarity: 'rare',
@@ -323,7 +323,7 @@ export const MerlinMorganaSelfPredicate: ProposalPredicate =
 };
 
 // 🚫 Proposal Without Self
-export const ProposalWithoutSelfPredicate: ProposalPredicate =
+const ProposalWithoutSelfPredicate: ProposalPredicate =
 {
 	name: 'Proposed a team without self',
 	rarity: 'common',
@@ -347,7 +347,7 @@ export const ProposalWithoutSelfPredicate: ProposalPredicate =
 };
 
 // 😇 All Good Team Without Self
-export const AllGoodTeamWithoutSelfPredicate: ProposalPredicate =
+const AllGoodTeamWithoutSelfPredicate: ProposalPredicate =
 {
 	name: 'Proposed an all good team without self',
 	rarity: 'uncommon',
@@ -363,7 +363,7 @@ export const AllGoodTeamWithoutSelfPredicate: ProposalPredicate =
 };
 
 // ⚠️ Risking Loss (proposing evil when 2 have already failed)
-export const RiskingLossPredicate: ProposalPredicate =
+const RiskingLossPredicate: ProposalPredicate =
 {
 	name: 'Risked losing by proposing seen evil',
 	rarity: 'uncommon',
@@ -390,7 +390,7 @@ export const RiskingLossPredicate: ProposalPredicate =
 };
 
 // 🎯 One Evil Team when 2 Fails Required (first occurrence)
-export const OneEvilTeamFirstPredicate: ProposalPredicate =
+const OneEvilTeamFirstPredicate: ProposalPredicate =
 {
 	name: 'Proposed the first team with one evil when two fails required',
 	rarity: 'uncommon',
@@ -416,7 +416,7 @@ export const OneEvilTeamFirstPredicate: ProposalPredicate =
 };
 
 // 🎯 One Evil Team when 2 Fails Required (general case, not first)
-export const OneEvilTeamPredicate: ProposalPredicate =
+const OneEvilTeamPredicate: ProposalPredicate =
 {
 	name: 'Proposed a team with one evil when two fails required',
 	rarity: 'epic',
@@ -432,7 +432,7 @@ export const OneEvilTeamPredicate: ProposalPredicate =
 };
 
 // 📋 Same Team as Previously Succeeded Mission
-export const SameTeamSucceededMissionProposalPredicate: ProposalPredicate =
+const SameTeamSucceededMissionProposalPredicate: ProposalPredicate =
 {
 	name: 'Copied the team from a succeeded mission',
 	rarity: 'uncommon',
@@ -486,7 +486,7 @@ export const SameTeamSucceededMissionProposalPredicate: ProposalPredicate =
 };
 
 // 📋 Same Team as Previously Failed Mission
-export const SameTeamFailedMissionProposalPredicate: ProposalPredicate =
+const SameTeamFailedMissionProposalPredicate: ProposalPredicate =
 {
 	name: 'Copied the team from a failed mission',
 	rarity: 'legendary',
@@ -540,7 +540,7 @@ export const SameTeamFailedMissionProposalPredicate: ProposalPredicate =
 };
 
 // 📋 Same Team as Previously Rejected Proposal
-export const SameTeamRejectedProposalPredicate: ProposalPredicate =
+const SameTeamRejectedProposalPredicate: ProposalPredicate =
 {
 	name: 'Re-proposed a previously rejected team',
 	rarity: 'common',
@@ -599,7 +599,7 @@ export const SameTeamRejectedProposalPredicate: ProposalPredicate =
 };
 
 // 😈 Too Many Evil Players on Team
-export const TooManyEvilPlayersPredicate: ProposalPredicate =
+const TooManyEvilPlayersPredicate: ProposalPredicate =
 {
 	name: 'Proposed more evil players than fails required',
 	rarity: 'common',
@@ -623,7 +623,7 @@ export const TooManyEvilPlayersPredicate: ProposalPredicate =
 };
 
 // 🔨 Hammer Pandering (including the hammer player on proposals 1-4)
-export const HammerPanderingPredicate: ProposalPredicate =
+const HammerPanderingPredicate: ProposalPredicate =
 {
 	name: 'Pandered to the hammer',
 	rarity: 'common',
@@ -653,7 +653,7 @@ export const HammerPanderingPredicate: ProposalPredicate =
 };
 
 // 🔨 Is Hammer (5th proposal - always noted)
-export const IsHammerPredicate: ProposalPredicate =
+const IsHammerPredicate: ProposalPredicate =
 {
 	name: 'Was the hammer',
 	rarity: 'common',
@@ -669,7 +669,7 @@ export const IsHammerPredicate: ProposalPredicate =
 };
 
 // 🔨 Known Evil Hammer Adding Known Evil
-export const KnownEvilHammerPredicate: ProposalPredicate =
+const KnownEvilHammerPredicate: ProposalPredicate =
 {
 	name: 'Evil hammer proposed another known evil',
 	rarity: 'legendary',
@@ -696,7 +696,7 @@ export const KnownEvilHammerPredicate: ProposalPredicate =
 };
 
 // 💭 No Dream Team Plus Self (didn't propose dream team + self when team size increased by 1)
-export const NoDreamTeamPlusSelfPredicate: ProposalPredicate =
+const NoDreamTeamPlusSelfPredicate: ProposalPredicate =
 {
 	name: "Didn't propose the dream team plus self",
 	rarity: 'common',
@@ -745,7 +745,7 @@ export const NoDreamTeamPlusSelfPredicate: ProposalPredicate =
 };
 
 // 🧙 Final All Good Team Does Not Include Merlin
-export const FinalAllGoodTeamDoesNotIncludeMerlinPredicate: ProposalPredicate =
+const FinalAllGoodTeamDoesNotIncludeMerlinPredicate: ProposalPredicate =
 {
 	name: 'Proposed an all good team without Merlin on mission 5',
 	rarity: 'legendary',
@@ -761,7 +761,7 @@ export const FinalAllGoodTeamDoesNotIncludeMerlinPredicate: ProposalPredicate =
 };
 
 // 🧔 Final All Good Team Does Not Include Percival
-export const FinalAllGoodTeamDoesNotIncludePercivalPredicate: ProposalPredicate =
+const FinalAllGoodTeamDoesNotIncludePercivalPredicate: ProposalPredicate =
 {
 	name: 'Proposed an all good team without Percival on mission 5',
 	rarity: 'epic',
@@ -777,7 +777,7 @@ export const FinalAllGoodTeamDoesNotIncludePercivalPredicate: ProposalPredicate 
 };
 
 // 💭 No Dream Team (didn't propose the team that succeeded on previous mission of same size)
-export const NoDreamTeamPredicate: ProposalPredicate =
+const NoDreamTeamPredicate: ProposalPredicate =
 {
 	name: "Didn't propose the dream team",
 	rarity: 'uncommon',
@@ -815,7 +815,7 @@ export const NoDreamTeamPredicate: ProposalPredicate =
 };
 
 // 🗳️ Approved With More Votes Than Required
-export const ApprovedWithSurplusVotesPredicate: ProposalPredicate =
+const ApprovedWithSurplusVotesPredicate: ProposalPredicate =
 {
 	name: 'Proposal approved with more votes than required',
 	rarity: 'common',

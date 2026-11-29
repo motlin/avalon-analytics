@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import MissionSummaryTable from './MissionSummaryTable';
+import {MissionSummaryTable} from './MissionSummaryTable';
 import {realGame, sampleGame} from '../test-data/realGameData';
 
 const meta: Meta<typeof MissionSummaryTable> =

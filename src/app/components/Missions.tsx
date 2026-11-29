@@ -4,7 +4,9 @@ import styles from './Missions.module.css';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faCircle, faCheckCircle, faTimesCircle} from '@fortawesome/free-solid-svg-icons';
 import {faCircle as faCircleRegular} from '@fortawesome/free-regular-svg-icons';
-import type {AvalonData, Mission} from './types';
+import type {AvalonData} from './types';
+
+type Mission = AvalonData['game']['missions'][number];
 
 function joinWithAnd(array: string[]): string
 {

@@ -26,7 +26,7 @@ interface FirestoreDocument
 	updateTime: string;
 }
 
-export class FirestoreRestService
+class FirestoreRestService
 {
 	private projectId: string;
 	private apiKey: string;
@@ -296,18 +296,8 @@ export class FirestoreRestService
 	}
 }
 
-let firestoreRestService: FirestoreRestService;
-
+// Nothing reads the service yet; constructing it still validates the Firebase configuration at startup.
 export function setupFirestoreRestService(env: any)
 {
-	firestoreRestService = new FirestoreRestService(env);
-}
-
-export function getFirestoreRestService(): FirestoreRestService
-{
-	if (!firestoreRestService)
-	{
-		throw new Error('FirestoreRestService not initialized. Call setupFirestoreRestService(env) first.');
-	}
-	return firestoreRestService;
+	new FirestoreRestService(env);
 }

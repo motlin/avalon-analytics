@@ -124,19 +124,3 @@ tr:nth-child(odd)
 {
 	background-color: #ffe4c4; /* bisque */
 }
-
-td.role
-{
-	border-right: 2px solid;
-	white-space: nowrap;
-}
-
-td.playerName
-{
-	border-left: 2px solid;
-}
-
-td.missionResult
-{
-	border-right: 2px solid;
-}

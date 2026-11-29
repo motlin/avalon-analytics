@@ -19,7 +19,7 @@ import type
 	ProposalContext,
 	ProposalVoteContext,
 } from './annotations';
-import {createGameContext, getPlayerRole, getRoleEmoji, isEvilRole, isGoodRole} from './annotations';
+import {createGameContext, getPlayerRole, getRoleEmoji} from './annotations';
 import {evaluateProposal} from './proposalPredicates';
 import {evaluateProposalVote} from './proposalVotePredicates';
 import {evaluateMissionVote} from './missionVotePredicates';
@@ -162,7 +162,7 @@ function evaluateMissionVotes(context: MissionContext): Annotation[]
 // 📊 Summary Statistics
 // ============================================================================
 
-export interface GameStats
+interface GameStats
 {
 	totalAnnotations: number;
 	proposalAnnotations: number;
@@ -236,52 +236,4 @@ export function formatRoleWithEmoji(role: string | undefined): string
 {
 	if (!role) return '❓ Unknown';
 	return `${getRoleEmoji(role)} ${role}`;
-}
-
-export function formatTeamIndicator(isLeader: boolean, isOnTeam: boolean): string
-{
-	if (isLeader && isOnTeam) return '👑☑️';
-	if (isLeader) return '👑⬜';
-	if (isOnTeam) return '⬜☑️';
-	return '⬜⬜';
-}
-
-export function formatVoteIndicator(votedYes: boolean): string
-{
-	return votedYes ? '✅' : '❌';
-}
-
-export function formatMissionOutcome(state: 'SUCCESS' | 'FAIL' | 'PENDING', failCount: number): string
-{
-	if (state === 'PENDING') return 'Pending';
-	if (state === 'SUCCESS')
-		return failCount > 0 ? `Success (${failCount} fail${failCount > 1 ? 's' : ''})` : 'Success';
-	return `Failed with ${failCount} fail${failCount !== 1 ? 's' : ''}`;
-}
-
-export function formatProposalOutcome(
-	state: 'APPROVED' | 'REJECTED' | 'PENDING',
-	yesVotes: number,
-	totalPlayers: number,
-): string
-{
-	if (state === 'PENDING') return 'Pending';
-	return `${state === 'APPROVED' ? 'Approved' : 'Rejected'} with ${yesVotes}/${totalPlayers}`;
-}
-
-export function getTeamComposition(playerRows: AnnotatedPlayerRow[]):
-{
-	good: number;
-	evil: number;
-	unknown: number;
-}
-{
-	const teamMembers = playerRows.filter((row) => row.isOnTeam);
-	return {
-		good: teamMembers.filter((row) => isGoodRole(row.playerRole)).length,
-		evil: teamMembers.filter((row) => isEvilRole(row.playerRole)).length,
-		unknown: teamMembers.filter(
-			(row) => !row.playerRole || (!isGoodRole(row.playerRole) && !isEvilRole(row.playerRole)),
-		).length,
-	};
 }

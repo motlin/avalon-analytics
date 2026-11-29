@@ -11,7 +11,7 @@ import {cumulativeStdNormalProbability, probit} from 'simple-statistics';
 // Types
 // ============================================================================
 
-export interface WilsonScoreResult
+interface WilsonScoreResult
 {
 	/** Lower bound of the confidence interval */
 	lower: number;

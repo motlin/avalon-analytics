@@ -195,7 +195,7 @@ function getEarlierProposalWithSameTeam(context: ProposalVoteContext): EarlierPr
 // ============================================================================
 
 // 🗳️ Off-Team Approval (early game)
-export const EarlyOffTeamApprovalPredicate: ProposalVotePredicate =
+const EarlyOffTeamApprovalPredicate: ProposalVotePredicate =
 {
 	name: 'Voted for a team that did not include them',
 	rarity: 'common',
@@ -211,7 +211,7 @@ export const EarlyOffTeamApprovalPredicate: ProposalVotePredicate =
 };
 
 // 🗳️ Off-Team Approval (4th proposal)
-export const LateOffTeamApprovalPredicate: ProposalVotePredicate =
+const LateOffTeamApprovalPredicate: ProposalVotePredicate =
 {
 	name: 'Voted for a team that did not include them (4th proposal)',
 	rarity: 'common',
@@ -227,7 +227,7 @@ export const LateOffTeamApprovalPredicate: ProposalVotePredicate =
 };
 
 // ✋ Protest Vote (voting no on 5th proposal)
-export const ProtestVotePredicate: ProposalVotePredicate =
+const ProtestVotePredicate: ProposalVotePredicate =
 {
 	name: 'Protest voted on the 5th proposal',
 	rarity: 'epic',
@@ -247,7 +247,7 @@ export const ProtestVotePredicate: ProposalVotePredicate =
 };
 
 // ✋ Protest Vote on Evil Team
-export const ProtestVoteEvilTeamPredicate: ProposalVotePredicate =
+const ProtestVoteEvilTeamPredicate: ProposalVotePredicate =
 {
 	name: 'Protest voted when team included seen evil',
 	rarity: 'rare',
@@ -275,7 +275,7 @@ export const ProtestVoteEvilTeamPredicate: ProposalVotePredicate =
 };
 
 // ✋ Protest Vote on Good Team
-export const ProtestVoteGoodTeamPredicate: ProposalVotePredicate =
+const ProtestVoteGoodTeamPredicate: ProposalVotePredicate =
 {
 	name: 'Protest voted when team was all good',
 	rarity: 'epic',
@@ -303,7 +303,7 @@ export const ProtestVoteGoodTeamPredicate: ProposalVotePredicate =
 };
 
 // 🧙 Merlin Voted for Morgana
-export const MerlinVotedForMorganaPredicate: ProposalVotePredicate =
+const MerlinVotedForMorganaPredicate: ProposalVotePredicate =
 {
 	name: 'Merlin voted for a team including Morgana',
 	rarity: 'common',
@@ -324,7 +324,7 @@ export const MerlinVotedForMorganaPredicate: ProposalVotePredicate =
 };
 
 // 🧙 Merlin Approved Team With Multiple Visible Evil
-export const MerlinApprovedMultipleVisibleEvilPredicate: ProposalVotePredicate =
+const MerlinApprovedMultipleVisibleEvilPredicate: ProposalVotePredicate =
 {
 	name: 'Merlin approved a team with multiple visible evil',
 	rarity: 'uncommon',
@@ -348,7 +348,7 @@ export const MerlinApprovedMultipleVisibleEvilPredicate: ProposalVotePredicate =
 };
 
 // 😈 Morgana Voted for Merlin
-export const MorganaVotedForMerlinPredicate: ProposalVotePredicate =
+const MorganaVotedForMerlinPredicate: ProposalVotePredicate =
 {
 	name: 'Morgana voted for a team including Merlin',
 	rarity: 'common',
@@ -369,7 +369,7 @@ export const MorganaVotedForMerlinPredicate: ProposalVotePredicate =
 };
 
 // 🧔 Percival Voted for Both Merlin and Morgana
-export const PercivalVotedForBothPredicate: ProposalVotePredicate =
+const PercivalVotedForBothPredicate: ProposalVotePredicate =
 {
 	name: 'Percival voted for a team including both Merlin and Morgana',
 	rarity: 'rare',
@@ -390,7 +390,7 @@ export const PercivalVotedForBothPredicate: ProposalVotePredicate =
 };
 
 // 🧔 Percival Protest Voted Multiple Evil Team
-export const PercivalProtestVotedMultipleEvilPredicate: ProposalVotePredicate =
+const PercivalProtestVotedMultipleEvilPredicate: ProposalVotePredicate =
 {
 	name: 'Percival protest voted knowing multiple evil on team',
 	rarity: 'uncommon',
@@ -427,7 +427,7 @@ export const PercivalProtestVotedMultipleEvilPredicate: ProposalVotePredicate =
 };
 
 // ❌ Vote Against Own Proposal
-export const VoteAgainstOwnProposalPredicate: ProposalVotePredicate =
+const VoteAgainstOwnProposalPredicate: ProposalVotePredicate =
 {
 	name: 'Voted against their own proposal',
 	rarity: 'common',
@@ -443,7 +443,7 @@ export const VoteAgainstOwnProposalPredicate: ProposalVotePredicate =
 };
 
 // ⚠️ Risking Good Loss
-export const RiskingGoodLossPredicate: ProposalVotePredicate =
+const RiskingGoodLossPredicate: ProposalVotePredicate =
 {
 	name: 'Risked losing by voting for seen evil',
 	rarity: 'common',
@@ -474,7 +474,7 @@ export const RiskingGoodLossPredicate: ProposalVotePredicate =
 };
 
 // ⚠️ Risking Evil Loss (evil approving a winning good team)
-export const RiskingEvilLossPredicate: ProposalVotePredicate =
+const RiskingEvilLossPredicate: ProposalVotePredicate =
 {
 	name: 'Off-team approved a winning good team',
 	rarity: 'common',
@@ -503,7 +503,7 @@ export const RiskingEvilLossPredicate: ProposalVotePredicate =
 };
 
 // 🗳️ Off-Team Approve All Good Team
-export const OffTeamApproveAllGoodTeamPredicate: ProposalVotePredicate =
+const OffTeamApproveAllGoodTeamPredicate: ProposalVotePredicate =
 {
 	name: 'Approved an all good team that did not include them',
 	rarity: 'common',
@@ -524,7 +524,7 @@ export const OffTeamApproveAllGoodTeamPredicate: ProposalVotePredicate =
 };
 
 // 🗳️ Off-Team Approve Max Size Team
-export const OffTeamApproveMaxSizePredicate: ProposalVotePredicate =
+const OffTeamApproveMaxSizePredicate: ProposalVotePredicate =
 {
 	name: 'Approved a max size team that did not include them',
 	rarity: 'common',
@@ -545,7 +545,7 @@ export const OffTeamApproveMaxSizePredicate: ProposalVotePredicate =
 };
 
 // 😈 Evil Voted Against Evil
-export const EvilVotedAgainstEvilPredicate: ProposalVotePredicate =
+const EvilVotedAgainstEvilPredicate: ProposalVotePredicate =
 {
 	name: 'Evil voted against a proposal with two known evil',
 	rarity: 'common',
@@ -570,7 +570,7 @@ export const EvilVotedAgainstEvilPredicate: ProposalVotePredicate =
 };
 
 // 🗳️ Approve When Next Leader
-export const ApproveWhenNextLeaderProposalVotePredicate: ProposalVotePredicate =
+const ApproveWhenNextLeaderProposalVotePredicate: ProposalVotePredicate =
 {
 	name: 'Approved when they are the next leader',
 	rarity: 'common',
@@ -600,7 +600,7 @@ export const ApproveWhenNextLeaderProposalVotePredicate: ProposalVotePredicate =
 };
 
 // 🗳️ On Proposal But Didn't Vote For It (early game)
-export const OnProposalButDidntVoteForItEarlyGameProposalVotePredicate: ProposalVotePredicate =
+const OnProposalButDidntVoteForItEarlyGameProposalVotePredicate: ProposalVotePredicate =
 {
 	name: 'Voted against an early proposal that included them',
 	rarity: 'common',
@@ -624,7 +624,7 @@ export const OnProposalButDidntVoteForItEarlyGameProposalVotePredicate: Proposal
 };
 
 // 🗳️ On Approved Team But Voted Against It
-export const OnApprovedTeamButVotedAgainstProposalVotePredicate: ProposalVotePredicate =
+const OnApprovedTeamButVotedAgainstProposalVotePredicate: ProposalVotePredicate =
 {
 	name: 'Voted against an approved team that included them',
 	rarity: 'uncommon',
@@ -640,7 +640,7 @@ export const OnApprovedTeamButVotedAgainstProposalVotePredicate: ProposalVotePre
 };
 
 // 🔄 Switched Vote From Identical Earlier Proposal
-export const SwitchedVoteProposalVotePredicate: ProposalVotePredicate =
+const SwitchedVoteProposalVotePredicate: ProposalVotePredicate =
 {
 	name: 'Switched vote from an identical earlier proposal',
 	rarity: 'common',
@@ -668,7 +668,7 @@ export const SwitchedVoteProposalVotePredicate: ProposalVotePredicate =
 };
 
 // 🔢 Trusted More Than Max Team Size Players On Last Mission
-export const TrustedMoreThanMaxTeamSizePlayersOnLastMissionProposalVotePredicate: ProposalVotePredicate =
+const TrustedMoreThanMaxTeamSizePlayersOnLastMissionProposalVotePredicate: ProposalVotePredicate =
 {
 	name: 'Trusted too many players on a late mission',
 	rarity: 'common',
@@ -702,7 +702,7 @@ export const TrustedMoreThanMaxTeamSizePlayersOnLastMissionProposalVotePredicate
 };
 
 // 🗳️ Off-Team Approve One Evil (when two fails required)
-export const OffTeamApproveOneEvilProposalVotePredicate: ProposalVotePredicate =
+const OffTeamApproveOneEvilProposalVotePredicate: ProposalVotePredicate =
 {
 	name: 'Off-team approved one evil when two fails required',
 	rarity: 'uncommon',
@@ -726,7 +726,7 @@ export const OffTeamApproveOneEvilProposalVotePredicate: ProposalVotePredicate =
 };
 
 // ✅ First All Good Team Vote
-export const FirstAllGoodTeamVotePredicate: ProposalVotePredicate =
+const FirstAllGoodTeamVotePredicate: ProposalVotePredicate =
 {
 	name: 'Voted for the first all good team',
 	rarity: 'common',
@@ -772,7 +772,7 @@ export const FirstAllGoodTeamVotePredicate: ProposalVotePredicate =
 };
 
 // 🔄 Approving Proposal With Teammates From Failed Mission
-export const ApprovingProposalWithTeammatesFromFailedMissionProposalVotePredicate: ProposalVotePredicate =
+const ApprovingProposalWithTeammatesFromFailedMissionProposalVotePredicate: ProposalVotePredicate =
 {
 	name: 'Approved a team with players from a failed mission',
 	rarity: 'common',
@@ -844,7 +844,7 @@ function getPreviousFailedMissionsWithSamePlayers(context: ProposalVoteContext):
 }
 
 // ✋ Did Not Protest Vote When Good Was About To Win
-export const DidNotProtestVoteWhenGoodWasAboutToWinProposalVotePredicate: ProposalVotePredicate =
+const DidNotProtestVoteWhenGoodWasAboutToWinProposalVotePredicate: ProposalVotePredicate =
 {
 	name: 'Did not protest vote when good was about to win',
 	rarity: 'legendary',
@@ -879,7 +879,7 @@ export const DidNotProtestVoteWhenGoodWasAboutToWinProposalVotePredicate: Propos
 };
 
 // ✅ First All Good Team of Max Size Vote
-export const FirstAllGoodTeamOfMaxSizeVotePredicate: ProposalVotePredicate =
+const FirstAllGoodTeamOfMaxSizeVotePredicate: ProposalVotePredicate =
 {
 	name: 'Voted for the first all good team of max size',
 	rarity: 'common',

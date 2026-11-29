@@ -4,7 +4,7 @@
  */
 
 /** One game, reduced to when it was played and who was in it. */
-export interface GamePlayerCounts
+interface GamePlayerCounts
 {
 	createdAt: Date;
 	/** Players in the game who are the viewing person. */

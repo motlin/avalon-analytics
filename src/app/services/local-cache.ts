@@ -3,7 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import type {Game} from '../models/game';
 
-export class LocalCacheService
+class LocalCacheService
 {
 	private cacheDirectory: string;
 

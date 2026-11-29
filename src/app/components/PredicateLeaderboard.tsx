@@ -28,7 +28,7 @@ export interface PredicateLeaderboardEntry
 	isSignificant: boolean;
 }
 
-export interface PredicateLeaderboardProps
+interface PredicateLeaderboardProps
 {
 	/** The predicate being displayed */
 	predicateName: string;

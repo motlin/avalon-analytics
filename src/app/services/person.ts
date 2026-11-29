@@ -1,6 +1,6 @@
 import {db} from '@/db';
 
-export interface PersonWithUids
+interface PersonWithUids
 {
 	id: string;
 	name: string;
@@ -11,7 +11,7 @@ export interface PersonWithUids
  * Service to resolve player UIDs to person names using the database mapping.
  * Handles the case where one person may have multiple anonymous accounts (UIDs).
  */
-export class PersonService
+class PersonService
 {
 	private uidToPersonName: Map<string, string> = new Map();
 	private uidToPersonId: Map<string, string> = new Map();
