@@ -14,5 +14,16 @@
 	"proseWrap": "never",
 	"htmlWhitespaceSensitivity": "css",
 	"endOfLine": "lf",
-	"experimentalOperatorPosition": "end"
+	"experimentalOperatorPosition": "end",
+	"overrides": [
+		{
+			"files": ["pnpm-workspace.yaml"],
+			"options":
+			{
+				"useTabs": false,
+				"tabWidth": 2,
+				"singleQuote": false
+			}
+		}
+	]
 }
