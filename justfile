@@ -95,10 +95,10 @@ migrate-local:
 populate-people:
     pnpm run populate-people
 
-# Build, deploy, and run migrations
+# Build, run migrations, then deploy, so new code never runs before the columns it reads exist
 deploy: build
-    pnpm exec wrangler deploy --config dist/worker/wrangler.json
     pnpm exec wrangler d1 migrations apply avalon-analytics-juicy-tyrannosaurus --remote
+    pnpm exec wrangler deploy --config dist/worker/wrangler.json
 
 # Analyze predicate frequency across all historical games
 analyze-predicates:
