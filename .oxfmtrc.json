@@ -19,6 +19,7 @@
 		{
 			"files": [
 				"pnpm-workspace.yaml",
+				".yamllint.yaml",
 				".github/workflows/merge-group.yml",
 				".github/workflows/pull-request.yml",
 				".github/workflows/push.yml"
