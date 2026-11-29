@@ -1,61 +1,72 @@
 version: 2
 updates:
-    - package-ecosystem: 'npm'
-      directory: '/'
-      schedule:
-          interval: 'daily'
-          time: '07:00'
-          timezone: 'America/New_York'
-      open-pull-requests-limit: 25
-      labels:
-          - 'dependencies'
-      ignore:
-          # rwsdk@0.1.26 requires vite ^6.2.6, cannot upgrade to vite 7.x
-          - dependency-name: 'vite'
-            versions: ['7.x']
-      groups:
-          typescript-ecosystem:
-              patterns:
-                  - 'typescript'
-                  - '@typescript-eslint/*'
-          vite-ecosystem:
-              patterns:
-                  - 'vite'
-                  - '@vitejs/*'
-          testing:
-              patterns:
-                  - 'vitest'
-                  - '@vitest/*'
-                  - '@testing-library/*'
-                  - 'playwright'
-          react-ecosystem:
-              patterns:
-                  - 'react'
-                  - '@types/react*'
-                  - 'react-*'
-          tanstack:
-              patterns:
-                  - '@tanstack/*'
-          firebase:
-              patterns:
-                  - 'firebase'
-                  - 'firebase-*'
-                  - 'react-firebase-*'
-      commit-message:
-          prefix: 'dependabot'
-          include: 'scope'
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "07:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 25
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+    # Only group dependencies that must move in lockstep. typescript was a
+    # single-package group, so it gets its own PR either way -- dropped so a
+    # breaking bump is labelled by name rather than hidden behind a group.
+    groups:
+      vite-ecosystem:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+      testing:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@testing-library/*"
+          - "playwright"
+      # Storybook ships its core, addons and eslint plugin on one release train,
+      # so they have to move together.
+      storybook:
+        patterns:
+          - "storybook"
+          - "@storybook/*"
+          - "eslint-plugin-storybook"
+      # Listed explicitly rather than as "react-*", which would also match
+      # unrelated packages. react-server-dom-webpack is pinned to the same
+      # canary build as react and react-dom.
+      react-ecosystem:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "react-server-dom-webpack"
+          - "@types/react*"
+      # The Prisma CLI, client and D1 adapter share one version.
+      prisma:
+        patterns:
+          - "prisma"
+          - "@prisma/*"
+      # The Cloudflare plugins pin the wrangler and miniflare they work with.
+      cloudflare:
+        patterns:
+          - "wrangler"
+          - "miniflare"
+          - "@cloudflare/*"
+    commit-message:
+      prefix: "dependabot"
+      include: "scope"
 
-    - package-ecosystem: 'github-actions'
-      directory: '/'
-      schedule:
-          interval: 'daily'
-          time: '07:00'
-          timezone: 'America/New_York'
-      open-pull-requests-limit: 25
-      labels:
-          - 'dependencies'
-      ignore:
-          - dependency-name: 'ataylorme/eslint-annotate-action'
-      commit-message:
-          prefix: 'dependabot'
-          include: 'scope'
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "07:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 25
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "dependabot"
+      include: "scope"
