@@ -78,3 +78,4 @@ storybook-static
 
 # Serena MCP files
 .serena
+.vitest/

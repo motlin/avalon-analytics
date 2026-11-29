@@ -1,6 +1,6 @@
 import {env} from 'cloudflare:test';
 import type {PrismaClient} from '../../generated/prisma/client';
-import {beforeEach, describe, expect, it} from 'vitest';
+import {beforeEach, describe, expect, it} from 'vite-plus/test';
 import {setupDb} from '../db';
 import {suppressExpectedErrors} from './testUtils';
 
