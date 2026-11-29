@@ -1,5 +1,29 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": ["config:recommended"],
-	"enabledManagers": ["npm"]
+	"enabledManagers": ["npm"],
+	"packageRules": [
+		{
+			"description": "Cloudflare tooling moves together.",
+			"groupName": "cloudflare tooling",
+			"matchPackageNames": ["wrangler", "miniflare", "@cloudflare/**"]
+		},
+		{
+			"description": "Test runners and their browser moves together.",
+			"groupName": "testing",
+			"matchPackageNames": [
+				"vitest",
+				"@vitest/**",
+				"playwright",
+				"storybook",
+				"@storybook/**",
+				"eslint-plugin-storybook"
+			]
+		},
+		{
+			"description": "rwsdk declares which Vite it supports, so update them in one pull request. Listed last so it wins over the Cloudflare group for the Vite plugin.",
+			"groupName": "framework",
+			"matchPackageNames": ["rwsdk", "vite", "@cloudflare/vite-plugin"]
+		}
+	]
 }
