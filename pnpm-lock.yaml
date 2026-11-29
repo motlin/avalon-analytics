@@ -92,7 +92,7 @@ importers:
         version: 1.7.5(@cloudflare/vite-plugin@1.54.4(vite@8.0.16(@types/node@25.6.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4))(wrangler@4.129.0))(react-dom@19.3.0-canary-ff7445e6-20260831(react@19.3.0-canary-ff7445e6-20260831))(react-server-dom-webpack@19.3.0-canary-ff7445e6-20260831(react-dom@19.3.0-canary-ff7445e6-20260831(react@19.3.0-canary-ff7445e6-20260831))(react@19.3.0-canary-ff7445e6-20260831)(webpack@5.107.2(esbuild@0.28.2)(postcss@8.5.28)))(react@19.3.0-canary-ff7445e6-20260831)(typescript@6.0.3)(vite@8.0.16(@types/node@25.6.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.22.4))(wrangler@4.129.0)(yauzl@3.4.0)
       simple-statistics:
         specifier: ^7.8.9
-        version: 7.11.0
+        version: 7.12.1
       tailwind-merge:
         specifier: ^3.6.0
         version: 3.6.0
@@ -4778,8 +4778,8 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
-  simple-statistics@7.11.0:
-    resolution: {integrity: sha512-La2dCCUvJhIrsydXw76NEPcYvUdUZkVqjSpUzI/bzhMHV3uf2YPQ82LGWEaXyfOGgORw/AdtbQJwCalk+hD+Qw==}
+  simple-statistics@7.12.1:
+    resolution: {integrity: sha512-LYRvHhZceO9MTzDw6ptt3PBoOHuiTqNU5Ew5MLjjcLwuzgfATMf1oMFdgDW7elVDGwZvi98pGoUoFhwuXTHTRA==}
 
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
@@ -10301,7 +10301,7 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
-  simple-statistics@7.11.0: {}
+  simple-statistics@7.12.1: {}
 
   sirv@3.0.2:
     dependencies:
