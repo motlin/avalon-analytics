@@ -1,5 +1,7 @@
 packages:
     - '.'
+catalog:
+    vite-plus: 1.1.0
 overrides:
     '@typescript-eslint/utils': '^8.57.0'
     # rwsdk accepts plugin-react 5.1 or 6.0, and only 6.0 supports Vite 8.
