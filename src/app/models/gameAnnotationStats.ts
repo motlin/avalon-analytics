@@ -13,7 +13,7 @@ import {evaluateGamePredicates, getAllResults} from './predicateEvaluator';
 // Types
 // ============================================================================
 
-export interface PlayerAnnotationStat
+interface PlayerAnnotationStat
 {
 	fires: number;
 	opportunities: number;
@@ -24,7 +24,7 @@ export interface PlayerAnnotationStat
 /**
  * Map structure: predicateName -> playerUid -> stats
  */
-export type GameAnnotationStatsMap = Map<string, Map<string, PlayerAnnotationStat>>;
+type GameAnnotationStatsMap = Map<string, Map<string, PlayerAnnotationStat>>;
 
 // ============================================================================
 // Main Function
@@ -96,89 +96,4 @@ export function analyzeGameForAnnotationStats(game: Game): GameAnnotationStatsMa
 	}
 
 	return statsMap;
-}
-
-// ============================================================================
-// Utility Functions
-// ============================================================================
-
-/**
- * Flattens the nested map structure into a list of results.
- * Useful for iteration or database insertion.
- */
-export interface FlattenedAnnotationStat
-{
-	predicateName: string;
-	playerUid: string;
-	fires: number;
-	opportunities: number;
-	alignment: Alignment;
-	role: string | undefined;
-}
-
-export function flattenAnnotationStats(statsMap: GameAnnotationStatsMap): FlattenedAnnotationStat[]
-{
-	const results: FlattenedAnnotationStat[] = [];
-
-	for (const [predicateName, playerMap] of statsMap)
-	{
-		for (const [playerUid, stats] of playerMap)
-		{
-			results.push(
-				{
-					predicateName,
-					playerUid,
-					...stats,
-				},
-			);
-		}
-	}
-
-	return results;
-}
-
-/**
- * Merges multiple game annotation stat maps together.
- * Useful for aggregating across multiple games.
- */
-export function mergeAnnotationStats(maps: GameAnnotationStatsMap[]): GameAnnotationStatsMap
-{
-	const merged: GameAnnotationStatsMap = new Map();
-
-	for (const map of maps)
-	{
-		for (const [predicateName, playerMap] of map)
-		{
-			let mergedPredicateMap = merged.get(predicateName);
-			if (!mergedPredicateMap)
-			{
-				mergedPredicateMap = new Map();
-				merged.set(predicateName, mergedPredicateMap);
-			}
-
-			for (const [playerUid, stats] of playerMap)
-			{
-				const existing = mergedPredicateMap.get(playerUid);
-				if (existing)
-				{
-					existing.fires += stats.fires;
-					existing.opportunities += stats.opportunities;
-					// Keep the most recent role/alignment (last write wins)
-					existing.alignment = stats.alignment;
-					existing.role = stats.role;
-				}
-				else
-				{
-					mergedPredicateMap.set(
-						playerUid,
-						{
-							...stats,
-						},
-					);
-				}
-			}
-		}
-	}
-
-	return merged;
 }

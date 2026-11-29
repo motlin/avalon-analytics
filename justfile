@@ -72,7 +72,7 @@ pre-commit: install
 
 # Run all pre-commit checks
 [arg("quick", long, value="true", help="Skip tests")]
-verify quick="": check build pre-commit
+verify quick="": check build fallow pre-commit
     {{ if quick != "true" { "just test && just storybook-tests" } else { "true" } }}
     @echo "All pre-commit checks passed!"
 

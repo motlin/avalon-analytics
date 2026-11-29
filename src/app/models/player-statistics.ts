@@ -18,16 +18,6 @@ import
 } from '@/db';
 
 /**
- * Outcome reasons as stored in the game data
- */
-export type OutcomeReason =
-	| 'Three successful missions'
-	| 'Three failed missions'
-	| 'Five rejected proposals'
-	| 'Merlin assassinated'
-	| 'Failed to assassinate Merlin';
-
-/**
  * Role names as they appear in game data (uppercase)
  */
 export type RoleName =
@@ -39,20 +29,6 @@ export type RoleName =
 	| 'OBERON'
 	| 'EVIL MINION'
 	| 'ASSASSIN';
-
-/**
- * All role names in display order
- */
-export const ALL_ROLES: RoleName[] = [
-	'MERLIN',
-	'PERCIVAL',
-	'LOYAL FOLLOWER',
-	'MORDRED',
-	'MORGANA',
-	'OBERON',
-	'EVIL MINION',
-	'ASSASSIN',
-];
 
 /**
  * Role display information
@@ -110,7 +86,7 @@ export const ROLE_INFO: Record<
 /**
  * Statistics for a specific role
  */
-export interface RoleStats
+interface RoleStats
 {
 	games: number;
 	wins: number;
@@ -126,7 +102,7 @@ export interface RoleStats
 /**
  * Statistics broken down by year
  */
-export interface YearStats
+interface YearStats
 {
 	year: number;
 	games: number;

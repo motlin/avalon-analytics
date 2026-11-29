@@ -71,5 +71,3 @@ export class GameIngestionService
 		}
 	}
 }
-
-export const gameIngestionService = new GameIngestionService();

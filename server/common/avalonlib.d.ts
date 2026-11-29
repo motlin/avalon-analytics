@@ -10,6 +10,4 @@ export interface Role
 	assassinationPriority?: number;
 }
 
-export const ROLES: Role[];
-
 export function getMissionPhases(playerCount: number): any[];

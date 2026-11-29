@@ -1,13 +1,13 @@
-import type {Game as BaseGame, Mission as BaseMission, Player, GameOutcome} from '../models/game';
+import type {Game as BaseGame, Mission as BaseMission, Player} from '../models/game';
 
-export interface Mission extends Omit<BaseMission, 'team'>
+interface Mission extends Omit<BaseMission, 'team'>
 {
 	team: string[];
 	votes: string[];
 	evilOnTeam?: string[];
 }
 
-export interface Proposal
+interface Proposal
 {
 	proposer: string;
 	team: string[];
@@ -15,7 +15,7 @@ export interface Proposal
 	state: 'APPROVED' | 'REJECTED' | 'PENDING';
 }
 
-export interface Game extends BaseGame
+interface Game extends BaseGame
 {
 	missions: Mission[];
 	phase?: string;
@@ -30,7 +30,7 @@ export interface Game extends BaseGame
 	currentMissionIdx?: number;
 }
 
-export interface User
+interface User
 {
 	name: string;
 	stats?:
@@ -39,7 +39,7 @@ export interface User
 	};
 }
 
-export interface Role
+interface Role
 {
 	name: string;
 	team: 'good' | 'evil';
@@ -47,7 +47,7 @@ export interface Role
 	selected?: boolean;
 }
 
-export interface Config
+interface Config
 {
 	roleMap: Record<string, Role>;
 	playerList?: string[];
@@ -55,7 +55,7 @@ export interface Config
 	sortList?: (newList: string[]) => void;
 }
 
-export interface Lobby
+interface Lobby
 {
 	name?: string;
 	role?: any;

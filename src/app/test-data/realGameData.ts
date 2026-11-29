@@ -46,20 +46,3 @@ export const sampleGame: Game =
 	timeCreated: parseTimestamp(sampleGameData.timeCreated),
 	timeFinished: parseTimestamp(sampleGameData.timeFinished),
 };
-
-// Keep legacy exports for backwards compatibility
-export const realGamePlayers = gameData.players.map((player: any) => player.name);
-
-export const realGameRoles = gameData.outcome.roles.map((playerRole: any) => (
-{
-	name: playerRole.name,
-	role: playerRole.role,
-}));
-
-export const realGameMissions = gameData.missions;
-
-export const realGameMissionVotes = gameData.outcome.votes.reduce((acc: any, vote: any, index: number) =>
-{
-	acc[index] = vote;
-	return acc;
-}, {});

@@ -1,6 +1,6 @@
 import {z} from 'zod';
 
-export const PlayerSchema = z.object(
+const PlayerSchema = z.object(
 	{
 		uid: z.string(),
 		name: z.string(),
@@ -10,7 +10,7 @@ export const PlayerSchema = z.object(
 
 export type Player = z.infer<typeof PlayerSchema>;
 
-export const ProposalSchema = z.object(
+const ProposalSchema = z.object(
 	{
 		proposer: z.string(),
 		team: z.array(z.string()),
@@ -21,7 +21,7 @@ export const ProposalSchema = z.object(
 
 export type Proposal = z.infer<typeof ProposalSchema>;
 
-export const MissionSchema = z.object(
+const MissionSchema = z.object(
 	{
 		failsRequired: z.number(),
 		teamSize: z.number(),
@@ -34,7 +34,7 @@ export const MissionSchema = z.object(
 
 export type Mission = z.infer<typeof MissionSchema>;
 
-export const RoleSchema = z.object(
+const RoleSchema = z.object(
 	{
 		name: z.string(),
 		role: z.string(),
@@ -42,9 +42,7 @@ export const RoleSchema = z.object(
 	},
 );
 
-export type Role = z.infer<typeof RoleSchema>;
-
-export const GameOutcomeSchema = z.object(
+const GameOutcomeSchema = z.object(
 	{
 		state: z.string(),
 		message: z.string().optional(),
@@ -59,9 +57,7 @@ export const GameOutcomeSchema = z.object(
 	},
 );
 
-export type GameOutcome = z.infer<typeof GameOutcomeSchema>;
-
-export const GameOptionsSchema = z
+const GameOptionsSchema = z
 	.object(
 		{
 			enableLancelot: z.boolean().optional(),
@@ -71,9 +67,7 @@ export const GameOptionsSchema = z
 	)
 	.passthrough();
 
-export type GameOptions = z.infer<typeof GameOptionsSchema>;
-
-export const FirestoreTimestampSchema = z
+const FirestoreTimestampSchema = z
 	.object(
 		{
 			__datatype__: z.literal('timestamp').optional(),

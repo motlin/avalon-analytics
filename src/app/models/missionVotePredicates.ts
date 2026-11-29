@@ -84,7 +84,7 @@ function getKnownEvilFailVotes(context: MissionContext): MissionVoteInfo[]
 // ============================================================================
 
 // 🦆 Ducking When Good Already Won Two (evil didn't fail)
-export const DuckingWhenGoodWonTwoPredicate: MissionVotePredicate =
+const DuckingWhenGoodWonTwoPredicate: MissionVotePredicate =
 {
 	name: 'Ducked when good already won two missions',
 	rarity: 'rare',
@@ -104,7 +104,7 @@ export const DuckingWhenGoodWonTwoPredicate: MissionVotePredicate =
 };
 
 // 🦆 Ducking When Evil Already Won Two
-export const DuckingWhenEvilWonTwoPredicate: MissionVotePredicate =
+const DuckingWhenEvilWonTwoPredicate: MissionVotePredicate =
 {
 	name: 'Ducked when evil already won two missions',
 	rarity: 'rare',
@@ -124,7 +124,7 @@ export const DuckingWhenEvilWonTwoPredicate: MissionVotePredicate =
 };
 
 // 👻 Oberon Ducked
-export const OberonDuckedPredicate: MissionVotePredicate =
+const OberonDuckedPredicate: MissionVotePredicate =
 {
 	name: 'Oberon ducked',
 	rarity: 'epic',
@@ -151,7 +151,7 @@ export const OberonDuckedPredicate: MissionVotePredicate =
 };
 
 // 🦆 General Evil Ducked (non-Oberon)
-export const EvilDuckedPredicate: MissionVotePredicate =
+const EvilDuckedPredicate: MissionVotePredicate =
 {
 	name: 'Ducked',
 	rarity: 'common',
@@ -179,7 +179,7 @@ export const EvilDuckedPredicate: MissionVotePredicate =
 };
 
 // ⚔️ Failure to Coordinate (multiple evil failed when not needed)
-export const FailureToCoordinatePredicate: MissionVotePredicate =
+const FailureToCoordinatePredicate: MissionVotePredicate =
 {
 	name: 'Failed to coordinate',
 	rarity: 'epic',
@@ -221,7 +221,7 @@ export const FailureToCoordinatePredicate: MissionVotePredicate =
 };
 
 // 🎯 Evil Player Not Closest to Leader Failed
-export const EvilNotClosestFailedPredicate: MissionVotePredicate =
+const EvilNotClosestFailedPredicate: MissionVotePredicate =
 {
 	name: 'Evil not closest to leader failed',
 	rarity: 'uncommon',

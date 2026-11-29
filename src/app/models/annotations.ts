@@ -32,21 +32,6 @@ export function toDisplayRole(dbRole: string | undefined): string
 	return DB_ROLE_TO_DISPLAY[dbRole] ?? dbRole;
 }
 
-// ============================================================================
-// 🎭 Role Definitions
-// ============================================================================
-
-/** Database role format type - uppercase as stored in DB */
-export type RoleType =
-	| 'MERLIN'
-	| 'PERCIVAL'
-	| 'LOYAL FOLLOWER'
-	| 'MORGANA'
-	| 'ASSASSIN'
-	| 'OBERON'
-	| 'MORDRED'
-	| 'EVIL MINION';
-
 /** Role emoji lookup - uses uppercase keys to match database format */
 const ROLE_EMOJI: Record<string, string> =
 {
@@ -172,15 +157,6 @@ export function getLeaderRole(context: ProposalContext): string | undefined
 	return getPlayerRole(context, context.proposal.proposer);
 }
 
-// ============================================================================
-// 🔍 Helper Functions for Analysis
-// ============================================================================
-
-export function getTeamRoles(context: ProposalContext): string[]
-{
-	return context.proposal.team.map((name) => getPlayerRole(context, name) ?? 'Unknown');
-}
-
 export function isAllGoodTeam(context: ProposalContext): boolean
 {
 	return context.proposal.team.every((name) =>
@@ -229,24 +205,9 @@ export function countSeenEvilOnTeam(context: ProposalContext): number
 	}).length;
 }
 
-export function isHammer(context: ProposalContext): boolean
-{
-	return context.proposalNumber === 5;
-}
-
 export function teamIncludesPlayer(context: ProposalContext, playerName: string): boolean
 {
 	return context.proposal.team.includes(playerName);
-}
-
-export function getSuccessfulMissionCount(context: GameContext): number
-{
-	return context.game.missions.filter((m) => m.state === 'SUCCESS').length;
-}
-
-export function getFailedMissionCount(context: GameContext): number
-{
-	return context.game.missions.filter((m) => m.state === 'FAIL').length;
 }
 
 export function alreadySucceededTwo(context: MissionContext): boolean

@@ -293,5 +293,3 @@ function MissionVoteIcon({votedSuccess, annotations}: MissionVoteIconProps)
 		</span>
 	);
 }
-
-export default CombinedAnnotatedTable;

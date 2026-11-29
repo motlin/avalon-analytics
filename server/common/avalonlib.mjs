@@ -1,4 +1,4 @@
-export const ROLES = [
+const ROLES = [
 	{
 		name: 'MERLIN',
 		team: 'good',
@@ -74,7 +74,7 @@ export const ROLES = [
 	},
 ];
 
-export function getNumEvilForGameSize(numPlayers)
+function getNumEvilForGameSize(numPlayers)
 {
 	return {
 		5: 2,

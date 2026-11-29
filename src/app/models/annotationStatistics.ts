@@ -141,14 +141,14 @@ export interface PersonAnnotationProfile
 }
 
 /** Alignment-specific breakdown */
-export interface AlignmentBreakdown
+interface AlignmentBreakdown
 {
 	fires: number;
 	opportunities: number;
 }
 
 /** Role-specific breakdown */
-export interface RoleBreakdown
+interface RoleBreakdown
 {
 	role: string;
 	fires: number;
@@ -176,7 +176,7 @@ export interface RoleStatistic
 }
 
 /** Raw database stats for a person's predicate behavior */
-export interface RawPersonAnnotationStat
+interface RawPersonAnnotationStat
 {
 	predicateName: string;
 	fires: number;

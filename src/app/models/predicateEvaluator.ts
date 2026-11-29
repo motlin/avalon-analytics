@@ -43,7 +43,7 @@ export interface PredicateEvaluationResult
 	fired: boolean;
 }
 
-export interface GamePredicateResults
+interface GamePredicateResults
 {
 	game: Game;
 	proposalResults: PredicateEvaluationResult[];
@@ -229,7 +229,7 @@ export function evaluateGamePredicates(game: Game): GamePredicateResults
 // Utility Functions for Aggregating Results
 // ============================================================================
 
-export interface PredicateOpportunitySummary
+interface PredicateOpportunitySummary
 {
 	predicateName: string;
 	playerName: string;

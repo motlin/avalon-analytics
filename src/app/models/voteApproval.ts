@@ -16,7 +16,7 @@ export interface VotedMission
 	}>;
 }
 
-export interface ProposalVoteCounts
+interface ProposalVoteCounts
 {
 	/** Proposals the player voted on. */
 	proposalVotes: number;
@@ -41,7 +41,7 @@ export function countProposalVotes(missions: VotedMission[], playerName: string)
 }
 
 /** One player's lifetime totals, as stored in PlayerStats. */
-export interface PlayerVoteRecord
+interface PlayerVoteRecord
 {
 	uid: string;
 	name: string;
@@ -63,7 +63,7 @@ export interface ApprovalWinPoint
 }
 
 /** Least-squares line `winRate = slope * approvalRate + intercept`. */
-export interface TrendLine
+interface TrendLine
 {
 	slope: number;
 	intercept: number;

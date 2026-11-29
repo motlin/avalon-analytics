@@ -110,5 +110,4 @@ const MissionSummaryTable: React.FC<MissionSummaryTableProps> = ({game, showSpoi
 	);
 };
 
-export default MissionSummaryTable;
 export {MissionSummaryTable};

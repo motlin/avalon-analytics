@@ -148,25 +148,6 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.rateValue
-{
-	font-weight: 600;
-}
-
-.sampleSize
-{
-	margin-left: 0.5rem;
-	color: hsl(var(--muted-foreground));
-	font-size: 0.75rem;
-}
-
-.rawRate
-{
-	margin-left: 0.5rem;
-	color: hsl(var(--muted-foreground));
-	font-size: 0.75rem;
-}
-
 .tellNone
 {
 	text-align: center;
@@ -225,52 +206,6 @@
 	text-decoration: underline;
 }
 
-.gamesLink
-{
-	margin-left: 0.5rem;
-	color: hsl(var(--muted-foreground));
-	font-size: 0.75rem;
-	text-decoration: none;
-}
-
-.gamesLink:hover
-{
-	color: hsl(var(--primary));
-	text-decoration: underline;
-}
-
-.baselineCell
-{
-	text-align: right;
-	font-variant-numeric: tabular-nums;
-}
-
-.baselineRate
-{
-	color: hsl(var(--muted-foreground));
-}
-
-.confidenceCell
-{
-	text-align: right;
-	font-variant-numeric: tabular-nums;
-	color: hsl(var(--muted-foreground));
-	font-size: 0.75rem;
-}
-
-.rankCell
-{
-	text-align: right;
-	font-variant-numeric: tabular-nums;
-}
-
-.significanceMarker
-{
-	color: hsl(var(--foreground));
-	font-weight: 700;
-	margin-left: 0.25rem;
-}
-
 .legend
 {
 	display: flex;
@@ -286,15 +221,6 @@
 	display: flex;
 	align-items: center;
 	gap: 0.25rem;
-}
-
-.legendSwatch
-{
-	display: inline-block;
-	width: 1rem;
-	height: 1rem;
-	border: 1px solid hsl(var(--border));
-	border-radius: 0.125rem;
 }
 
 .legendLabelGood
@@ -346,36 +272,6 @@
 	font-size: 1.1rem;
 	font-weight: 600;
 	color: hsl(220, 70%, 50%);
-}
-
-.goodOnlySection
-{
-	margin-top: 2rem;
-	padding-top: 1.5rem;
-	border-top: 1px solid hsl(var(--border));
-}
-
-.goodOnlyTitle
-{
-	margin: 0 0 0.5rem 0;
-	font-size: 1.1rem;
-	font-weight: 600;
-	color: hsl(142, 76%, 36%);
-}
-
-.evilOnlySection
-{
-	margin-top: 2rem;
-	padding-top: 1.5rem;
-	border-top: 1px solid hsl(var(--border));
-}
-
-.evilOnlyTitle
-{
-	margin: 0 0 0.5rem 0;
-	font-size: 1.1rem;
-	font-weight: 600;
-	color: hsl(0, 72%, 51%);
 }
 
 .alignmentRestrictedDescription
