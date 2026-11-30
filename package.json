@@ -61,7 +61,7 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@cloudflare/vite-plugin": "1.54.4",
+		"@cloudflare/vite-plugin": "1.70.1",
 		"@cloudflare/vitest-plugin": "^1.10.1",
 		"@storybook/addon-docs": "^10.6.1",
 		"@storybook/addon-onboarding": "^10.6.1",
@@ -87,6 +87,6 @@
 		"vite": "catalog:",
 		"vite-plus": "catalog:",
 		"vitest": "catalog:",
-		"wrangler": "4.129.0"
+		"wrangler": "4.166.0"
 	}
 }
