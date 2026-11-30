@@ -4,7 +4,7 @@
 	"description": "Statistics and analysis of online Avalon games, served from Cloudflare Workers.",
 	"type": "module",
 	"private": true,
-	"packageManager": "pnpm@10.34.9",
+	"packageManager": "pnpm@12.23.0",
 	"scripts": {
 		"preinstall": "npx only-allow pnpm",
 		"prebuild": "prisma generate && mkdir -p .wrangler/state/v3/d1",
