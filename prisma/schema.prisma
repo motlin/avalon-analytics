@@ -60,8 +60,6 @@ model Person {
   uids       PersonUid[]
   dateRanges PersonDateRange[]
   stats      PersonStats?
-
-  @@index([name])
 }
 
 model PersonUid {
@@ -71,7 +69,6 @@ model PersonUid {
   person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
   createdAt DateTime
 
-  @@index([uid])
   @@index([personId])
 }
 
@@ -83,7 +80,6 @@ model PlayerGame {
   createdAt   DateTime
 
   @@unique([playerUid, firebaseKey])
-  @@index([playerUid])
   @@index([firebaseKey])
 }
 
