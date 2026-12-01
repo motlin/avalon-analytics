@@ -87,6 +87,6 @@
 		"vite": "catalog:",
 		"vite-plus": "catalog:",
 		"vitest": "catalog:",
-		"wrangler": "4.166.0"
+		"wrangler": "4.167.0"
 	}
 }
