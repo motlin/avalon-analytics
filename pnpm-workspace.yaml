@@ -5,9 +5,9 @@ minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.1.0
-  vitest: 5.1.1
+  vitest: 5.1.2
   vite-plus: 1.1.0
-  "@vitest/browser-playwright": 5.1.1
+  "@vitest/browser-playwright": 5.1.2
 overrides:
   # rwsdk accepts plugin-react 5.1 or 6.0, and only 6.0 supports Vite 8.
   "rwsdk>@vitejs/plugin-react": "~6.0.5"
