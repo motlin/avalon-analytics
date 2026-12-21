@@ -64,7 +64,7 @@
 		"@cloudflare/vite-plugin": "1.72.1",
 		"@cloudflare/vitest-plugin": "^1.10.4",
 		"@storybook/addon-docs": "^11.0.5",
-		"@storybook/addon-onboarding": "^11.0.4",
+		"@storybook/addon-onboarding": "^11.0.5",
 		"@storybook/addon-vitest": "^11.0.5",
 		"@storybook/react": "^11.0.5",
 		"@storybook/react-vite": "^11.0.5",
