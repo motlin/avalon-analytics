@@ -75,7 +75,7 @@
 		"@vitest/browser-playwright": "catalog:",
 		"eslint": "10.17.0",
 		"eslint-plugin-storybook": "^11.0.7",
-		"fallow": "^3.58.0",
+		"fallow": "^3.59.0",
 		"jiti": "^2.7.0",
 		"markdownlint-cli2": "^0.24.2",
 		"playwright": "^1.66.1",
