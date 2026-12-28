@@ -22,17 +22,24 @@ jobs:
     if: contains(fromJSON('["dependabot[bot]", "renovate[bot]"]'), github.event.pull_request.user.login)
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
-      contents: write
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Auto-merge pushes to main as whoever enabled it, and GitHub runs no workflows for pushes
+      # made with GITHUB_TOKEN, so deploy.yml would never publish bot updates. motlin-bot enables
+      # it instead. Workflows that Dependabot triggers read Dependabot secrets, so the MOTLIN_BOT_*
+      # secrets are set there too.
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app-token
         with:
-          persist-credentials: false
+          app-id: ${{ secrets.MOTLIN_BOT_APP_ID }}
+          private-key: ${{ secrets.MOTLIN_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Enable auto-merge for bot PR
-        run: gh pr merge --rebase --auto "${{ github.event.pull_request.number }}"
+        run: gh pr merge --rebase --auto --repo "${{ github.repository }}" "${{ github.event.pull_request.number }}"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
 
   check-fix:
     runs-on: ubuntu-latest
