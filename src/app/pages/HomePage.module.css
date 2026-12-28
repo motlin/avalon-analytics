@@ -1,0 +1,27 @@
+.links
+{
+	display: grid;
+	gap: 1rem;
+	width: 100%;
+	max-width: 480px;
+}
+
+.link
+{
+	padding: 1rem;
+	border-radius: 4px;
+	background-color: #1976d2;
+	color: #fff;
+	text-decoration: none;
+}
+
+.link:hover
+{
+	background-color: #1565c0;
+}
+
+.link strong
+{
+	display: block;
+	font-size: 1.125rem;
+}

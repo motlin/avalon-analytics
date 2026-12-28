@@ -4,6 +4,7 @@ import {defineApp} from 'rwsdk/worker';
 import {Document} from '@/app/Document';
 import {setCommonHeaders} from '@/app/headers';
 import {adminRoutes} from '@/app/pages/admin/routes';
+import {findingsRoutes} from '@/app/pages/findings/routes';
 import {gameRoutes} from '@/app/pages/game/routes';
 import {HomePage} from '@/app/pages/HomePage';
 import {peopleRoutes} from '@/app/pages/people/routes';
@@ -24,6 +25,7 @@ const app = defineApp([
 	render(Document, [
 		route('/', HomePage),
 		...adminRoutes,
+		...findingsRoutes,
 		...gameRoutes,
 		...peopleRoutes,
 		...personRoutes,

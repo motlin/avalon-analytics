@@ -1,4 +1,4 @@
-import type {ApprovalWinPoint, ApprovalWinRegression} from '../models/voteApproval';
+import {type ApprovalWinPoint, type ApprovalWinRegression, describeApprovalEffect} from '../models/voteApproval';
 import styles from './ApprovalWinChart.module.css';
 
 interface ApprovalWinChartProps
@@ -68,7 +68,7 @@ function describePoint(point: ApprovalWinPoint): string
 /**
  * Scatter of every player's proposal approval rate against their win rate,
  * with a least-squares trend line. Server-rendered SVG; hover details come
- * from native `<title>` tooltips and the table below carries every value.
+ * from native `<title>` tooltips and the collapsed table carries every value.
  */
 export function ApprovalWinChart({regression, minimumGames}: ApprovalWinChartProps)
 {
@@ -93,9 +93,9 @@ export function ApprovalWinChart({regression, minimumGames}: ApprovalWinChartPro
 
 	return (
 		<div className={styles.container}>
-			<h3 className={styles.title}>Do players who approve more proposals win more?</h3>
+			<h3 className={styles.title}>{describeApprovalEffect(regression)}</h3>
 			<p className={styles.subtitle}>
-				Each dot is one of the {points.length} players with at least {minimumGames} games: the share of team
+				Each dot is one of the {points.length} accounts with at least {minimumGames} games: the share of team
 				proposals they approved against the share of games they won.
 				{trendLine && (
 					<>

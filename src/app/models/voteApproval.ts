@@ -126,3 +126,22 @@ export function regressApprovalAgainstWins(players: PlayerVoteRecord[]): Approva
 		},
 	};
 }
+
+/** The two-sided 5% point of the normal distribution. */
+const SIGNIFICANT_Z_SCORE = 1.96;
+
+/** The chart's answer in one sentence, using Fisher's transformation to test the correlation against zero. */
+export function describeApprovalEffect({points, trendLine}: ApprovalWinRegression): string
+{
+	if (trendLine === null || points.length <= MINIMUM_POINTS_FOR_TREND_LINE)
+	{
+		return 'Not enough games yet to compare approving and winning';
+	}
+
+	const zScore = Math.atanh(trendLine.correlation) * Math.sqrt(points.length - 3);
+	if (Math.abs(zScore) < SIGNIFICANT_Z_SCORE)
+	{
+		return "Approving more teams doesn't help you win";
+	}
+	return `Players who approve more teams win ${zScore > 0 ? 'more' : 'less'}`;
+}
