@@ -1,112 +1,88 @@
 import {env} from 'cloudflare:workers';
 import type {RequestInfo} from 'rwsdk/worker';
-import {ApprovalWinChart} from '../../components/ApprovalWinChart';
 import {Breadcrumb} from '../../components/Breadcrumb';
-import {type ApprovalWinRegression, regressApprovalAgainstWins} from '../../models/voteApproval';
-import {db, setupDb} from '@/db';
+import
+{
+	type LeaderboardColumn,
+	type LeaderboardSort,
+	matchesSearch,
+	parseLeaderboardQuery,
+} from '../../models/leaderboard';
+import {loadLeaderboard, MINIMUM_GAMES_FOR_LEADERBOARD} from '../../services/leaderboard';
+import {setupDb} from '@/db';
 import styles from './PlayersPage.module.css';
 
-interface PlayerStatsRow
+const PLAYERS_PER_PAGE = 100;
+
+const COLUMN_HEADINGS: Array<
 {
-	uid: string;
-	name: string;
-	isMapped: boolean;
-	gamesPlayed: number;
-	wins: number;
-	goodGames: number;
-	goodWins: number;
-	evilGames: number;
-	evilWins: number;
+	column: LeaderboardColumn;
+	heading: string;
+}> = [
+	{
+		column: 'gamesPlayed',
+		heading: 'Games',
+	},
+	{
+		column: 'winRate',
+		heading: 'Win %',
+	},
+	{
+		column: 'aboveExpected',
+		heading: 'Wins vs expected',
+	},
+	{
+		column: 'goodWinRate',
+		heading: 'Good win %',
+	},
+	{
+		column: 'evilWinRate',
+		heading: 'Evil win %',
+	},
+	{
+		column: 'approvalRate',
+		heading: 'Teams approved',
+	},
+];
+
+function formatRate(rate: number | null): string
+{
+	return rate === null ? '-' : `${rate.toFixed(0)}%`;
 }
 
-const PLAYERS_PER_PAGE = 100;
-/** Below this many games a player's win rate is mostly noise, so they stay off the approval chart. */
-const MINIMUM_GAMES_FOR_APPROVAL_CHART = 50;
-
-function formatWinRate(wins: number, games: number): string
+function formatDifference(difference: number): string
 {
-	if (games === 0) return '-';
-	const rate = (wins / games) * 100;
-	return `${rate.toFixed(0)}%`;
+	const rounded = Math.round(difference);
+	return rounded > 0 ? `+${rounded}` : `${rounded}`.replace('-', '−');
+}
+
+function buildUrl(search: string, sort: LeaderboardSort, page = 1): string
+{
+	const params = new URLSearchParams();
+	if (search) params.set('q', search);
+	params.set('sort', sort.column);
+	if (!sort.descending) params.set('dir', 'asc');
+	if (page > 1) params.set('page', `${page}`);
+	return `/players?${params}`;
+}
+
+function ariaSort(sort: LeaderboardSort, column: LeaderboardColumn): 'ascending' | 'descending' | undefined
+{
+	if (sort.column !== column) return undefined;
+	return sort.descending ? 'descending' : 'ascending';
 }
 
 export async function PlayersPage({request}: RequestInfo)
 {
-	const url = new URL(request.url);
-	const pageParam = url.searchParams.get('page');
-	const currentPage = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
+	const {search, sort, page} = parseLeaderboardQuery(new URL(request.url).searchParams);
 
-	let playerStats: PlayerStatsRow[] = [];
-	let totalPlayers = 0;
-	let totalGames = 0;
-	let approvalWinRegression: ApprovalWinRegression =
-	{
-		points: [],
-		trendLine: null,
-	};
-	let error: string | null = null;
+	await setupDb(env);
+	const everyone = await loadLeaderboard(sort, search ? 1 : MINIMUM_GAMES_FOR_LEADERBOARD);
+	const matches = search ? everyone.filter((row) => matchesSearch(row.record, search)) : everyone;
 
-	try
-	{
-		await setupDb(env);
-
-		// Get counts first (these are fast aggregate queries)
-		const [statsCount, gamesCount] = await Promise.all([db.playerStats.count(), db.rawGameData.count()]);
-		totalPlayers = statsCount;
-		totalGames = gamesCount;
-
-		// Fetch paginated stats from PlayerStats table
-		const skip = (currentPage - 1) * PLAYERS_PER_PAGE;
-		const stats = await db.playerStats.findMany(
-			{
-				orderBy:
-				{
-					gamesPlayed: 'desc',
-				},
-				skip,
-				take: PLAYERS_PER_PAGE,
-			},
-		);
-
-		approvalWinRegression = regressApprovalAgainstWins(
-			await db.playerStats.findMany(
-				{
-					where:
-					{
-						gamesPlayed:
-						{
-							gte: MINIMUM_GAMES_FOR_APPROVAL_CHART,
-						},
-					},
-				},
-			),
-		);
-
-		playerStats = stats.map((s) => (
-		{
-			uid: s.uid,
-			name: s.name,
-			isMapped: s.isMapped,
-			gamesPlayed: s.gamesPlayed,
-			wins: s.wins,
-			goodGames: s.goodGames,
-			goodWins: s.goodWins,
-			evilGames: s.evilGames,
-			evilWins: s.evilWins,
-		}));
-	}
-	catch (err)
-	{
-		error = err instanceof Error ? err.message : 'Failed to load player stats';
-	}
-
-	if (error)
-	{
-		return <div>Error: {error}</div>;
-	}
-
-	const totalPages = Math.ceil(totalPlayers / PLAYERS_PER_PAGE);
-	const startIndex = (currentPage - 1) * PLAYERS_PER_PAGE;
+	const totalPages = Math.max(1, Math.ceil(matches.length / PLAYERS_PER_PAGE));
+	const currentPage = Math.min(page, totalPages);
+	const rows = matches.slice((currentPage - 1) * PLAYERS_PER_PAGE, currentPage * PLAYERS_PER_PAGE);
 
 	return (
 		<div className={styles.container}>
@@ -124,13 +100,38 @@ export async function PlayersPage({request}: RequestInfo)
 			<div className={styles.header}>
 				<h1>Players</h1>
 				<p className={styles.subtitle}>
-					Showing {startIndex + 1}-{Math.min(startIndex + playerStats.length, totalPlayers)} of {totalPlayers}{' '}
-					players across {totalGames} games
+					{search
+						? `${matches.length} ${matches.length === 1 ? 'player matches' : 'players match'} “${search}”`
+						: `${matches.length} players with at least ${MINIMUM_GAMES_FOR_LEADERBOARD} games`}
 				</p>
 			</div>
 			<div className={styles.content}>
-				<ApprovalWinChart regression={approvalWinRegression} minimumGames={MINIMUM_GAMES_FOR_APPROVAL_CHART} />
-				{playerStats.length === 0 ? (
+				<form action="/players" className={styles.search}>
+					<input
+						type="search"
+						name="q"
+						defaultValue={search}
+						placeholder="Find any player by name"
+						aria-label="Find any player by name"
+						className={styles.searchInput}
+					/>
+					<input type="hidden" name="sort" value={sort.column} />
+					{!sort.descending && <input type="hidden" name="dir" value="asc" />}
+					<button type="submit" className={styles.searchButton}>
+						Search
+					</button>
+					{search && (
+						<a href={buildUrl('', sort)} className={styles.playerLink}>
+							Clear
+						</a>
+					)}
+				</form>
+				<p className={styles.explanation}>
+					<strong>Wins vs expected</strong> compares a player with an average one who had the same number of
+					good and evil games, because evil wins more often. ★ marks a gap that luck alone would give about 1
+					player in 100, so some stars are still luck.
+				</p>
+				{rows.length === 0 ? (
 					<p className={styles.noPlayers}>No players found</p>
 				) : (
 					<div className={styles.tableWrapper}>
@@ -138,82 +139,80 @@ export async function PlayersPage({request}: RequestInfo)
 							<thead>
 								<tr>
 									<th className={styles.nameColumn}>Player</th>
-									<th className={styles.numberColumn}>Games</th>
-									<th className={styles.numberColumn}>Wins</th>
-									<th className={styles.numberColumn}>Win %</th>
-									<th className={styles.numberColumn}>Good</th>
-									<th className={styles.numberColumn}>Good %</th>
-									<th className={styles.numberColumn}>Evil</th>
-									<th className={styles.numberColumn}>Evil %</th>
+									{COLUMN_HEADINGS.map(({column, heading}) => (
+										<th
+											key={column}
+											className={styles.numberColumn}
+											aria-sort={ariaSort(sort, column)}
+										>
+											<a
+												href={buildUrl(
+													search,
+													{
+														column,
+														descending: sort.column === column ? !sort.descending : true,
+													},
+												)}
+												className={styles.sortLink}
+											>
+												{heading}
+												{sort.column === column && (sort.descending ? ' ▼' : ' ▲')}
+											</a>
+										</th>
+									))}
 								</tr>
 							</thead>
 							<tbody>
-								{playerStats.map((player) => (
-									<tr key={player.uid}>
+								{rows.map((row) => (
+									<tr key={row.record.href}>
 										<td className={styles.nameColumn}>
-											<a href={`/players/${player.uid}`} className={styles.playerLink}>
-												{player.name}
+											<a href={row.record.href} className={styles.playerLink}>
+												{row.record.name}
 											</a>
+											{row.record.accountNames.length > 0 && (
+												<div className={styles.accountNames}>
+													{row.record.accountNames.join(', ')}
+												</div>
+											)}
 										</td>
-										<td className={styles.numberColumn}>{player.gamesPlayed}</td>
-										<td className={styles.numberColumn}>{player.wins}</td>
+										<td className={styles.numberColumn}>{row.record.gamesPlayed}</td>
+										<td className={styles.numberColumn}>{formatRate(row.winRate)}</td>
 										<td className={styles.numberColumn}>
-											{formatWinRate(player.wins, player.gamesPlayed)}
+											{formatDifference(row.aboveExpected)}
+											{row.unusual && (
+												<span title="Luck alone would give a gap this large to about 1 player in 100">
+													{' '}
+													★
+												</span>
+											)}
 										</td>
-										<td className={styles.numberColumn}>
-											{player.goodWins}/{player.goodGames}
-										</td>
-										<td className={styles.numberColumn}>
-											{formatWinRate(player.goodWins, player.goodGames)}
-										</td>
-										<td className={styles.numberColumn}>
-											{player.evilWins}/{player.evilGames}
-										</td>
-										<td className={styles.numberColumn}>
-											{formatWinRate(player.evilWins, player.evilGames)}
-										</td>
+										<td className={styles.numberColumn}>{formatRate(row.goodWinRate)}</td>
+										<td className={styles.numberColumn}>{formatRate(row.evilWinRate)}</td>
+										<td className={styles.numberColumn}>{formatRate(row.approvalRate)}</td>
 									</tr>
 								))}
 							</tbody>
 						</table>
 					</div>
 				)}
-				{/* Pagination Controls */}
 				{totalPages > 1 && (
-					<div className={styles.pagination}>
-						{currentPage > 1 && (
-							<a href={`/players?page=${currentPage - 1}`} className={styles.pageLink}>
-								← Previous
-							</a>
-						)}
+					<nav aria-label="Players pagination" className={styles.pagination}>
 						{Array.from(
 							{
 								length: totalPages,
 							},
-							(_, i) => i + 1,
-						)
-							.filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 2)
-							.map((page, index, filtered) =>
-							{
-								const showEllipsis = index > 0 && page - filtered[index - 1] > 1;
-								return (
-									<span key={page}>
-										{showEllipsis && <span className={styles.ellipsis}>…</span>}
-										<a
-											href={`/players?page=${page}`}
-											className={`${styles.pageLink} ${page === currentPage ? styles.currentPage : ''}`}
-										>
-											{page}
-										</a>
-									</span>
-								);
-							})}
-						{currentPage < totalPages && (
-							<a href={`/players?page=${currentPage + 1}`} className={styles.pageLink}>
-								Next →
+							(_, index) => index + 1,
+						).map((number) => (
+							<a
+								key={number}
+								href={buildUrl(search, sort, number)}
+								aria-current={number === currentPage ? 'page' : undefined}
+								className={`${styles.pageLink} ${number === currentPage ? styles.currentPage : ''}`}
+							>
+								{number}
 							</a>
-						)}
-					</div>
+						))}
+					</nav>
 				)}
 			</div>
 		</div>

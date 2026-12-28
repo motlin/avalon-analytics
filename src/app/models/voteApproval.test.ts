@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vite-plus/test';
-import {countProposalVotes, regressApprovalAgainstWins} from './voteApproval';
+import {countProposalVotes, describeApprovalEffect, regressApprovalAgainstWins} from './voteApproval';
 
 describe('countProposalVotes', () =>
 {
@@ -146,6 +146,62 @@ describe('regressApprovalAgainstWins', () =>
 			{
 				points: [],
 				trendLine: null,
+			},
+		);
+	});
+});
+
+function withCorrelation(correlation: number, slope: number, players: number): string
+{
+	return describeApprovalEffect(
+		{
+			points: Array.from(
+				{
+					length: players,
+				},
+				(_, index) => (
+				{
+					uid: `uid-${index}`,
+					name: `PLAYER ${index}`,
+					gamesPlayed: 50,
+					approvalRate: 50,
+					winRate: 50,
+				}),
+			),
+			trendLine:
+			{
+				slope,
+				intercept: 50,
+				correlation,
+			},
+		},
+	);
+}
+
+describe('describeApprovalEffect', () =>
+{
+	it('claims an effect only when the correlation is stronger than chance for that many players', () =>
+	{
+		expect(
+			{
+				noEffect: withCorrelation(0.03, 0.01, 236),
+				strongEffect: withCorrelation(0.5, 0.3, 236),
+				strongNegative: withCorrelation(-0.5, -0.3, 236),
+				strongButTooFew: withCorrelation(0.5, 0.3, 5),
+				noLine: describeApprovalEffect(
+					{
+						points: [],
+						trendLine: null,
+					},
+				),
+			},
+		).toEqual(
+			{
+				noEffect: "Approving more teams doesn't help you win",
+				strongEffect: 'Players who approve more teams win more',
+				strongNegative: 'Players who approve more teams win less',
+				strongButTooFew: "Approving more teams doesn't help you win",
+				noLine: 'Not enough games yet to compare approving and winning',
 			},
 		);
 	});
