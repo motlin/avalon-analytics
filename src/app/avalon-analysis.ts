@@ -67,40 +67,18 @@ function keyBy<T>(array: T[], key: keyof T): Record<string, T>
 	}, {});
 }
 
-function invert(obj: Record<string, string>): Record<string, string>
-{
-	return Object.entries(obj).reduce<Record<string, string>>((result, [key, value]) =>
-	{
-		result[value] = key;
-		return result;
-	}, {});
-}
-
-function mapValues<T, U>(obj: Record<string, T>, fn: (value: T) => U): Record<string, U>
-{
-	return Object.entries(obj).reduce<Record<string, U>>((result, [key, value]) =>
-	{
-		result[key] = fn(value);
-		return result;
-	}, {});
-}
-
 export default class GameAnalysis
 {
 	private readonly game: Game;
 	private readonly rolesByName: Record<string, Role>;
-	private readonly namesByRole: Record<string, string>;
 	private readonly evilPlayers: string[];
-	private readonly goodPlayers: string[];
 	private readonly missions: Mission[];
 
 	constructor(game: Game, roleMap: Record<string, RoleInfo>)
 	{
 		this.game = game;
 		this.rolesByName = keyBy(game.outcome.roles, 'name');
-		this.namesByRole = invert(mapValues(this.rolesByName, (r) => r.role)); // this is lossy for non-unique roles!
 		this.evilPlayers = game.outcome.roles.filter((r) => roleMap[r.role].team === 'evil').map((r) => r.name);
-		this.goodPlayers = game.outcome.roles.filter((r) => roleMap[r.role].team === 'good').map((r) => r.name);
 		this.missions = game.missions.map((m) =>
 		{
 			const mission =
@@ -110,71 +88,6 @@ export default class GameAnalysis
 			mission.evilOnTeam = m.team.filter((n) => this.evilPlayers.includes(n));
 			return mission;
 		});
-	}
-
-	private roleProposesRole(proposerRole: string, roleProposed: string): boolean
-	{
-		if (!this.namesByRole[proposerRole] || !this.namesByRole[roleProposed]) return false;
-
-		for (const mission of this.missions)
-		{
-			for (const proposal of mission.proposals)
-			{
-				if (
-					proposal.proposer === this.namesByRole[proposerRole] &&
-					proposal.team.includes(this.namesByRole[roleProposed])
-				)
-				{
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-
-	private roleApprovesRole(approverRole: string, roleProposed: string): boolean
-	{
-		if (!this.namesByRole[approverRole] || !this.namesByRole[roleProposed]) return false;
-
-		for (const mission of this.missions)
-		{
-			for (const [proposalIdx, proposal] of mission.proposals.entries())
-			{
-				if (
-					proposalIdx !== 4 && // hammer approvals don't count
-					proposal.team.includes(this.namesByRole[roleProposed]) &&
-					proposal.votes.includes(this.namesByRole[approverRole])
-				)
-				{
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-
-	private roleTrustsRole(sourceRole: string, destRole: string, badgeGenerator: (msg: string) => Badge): Badge | false
-	{
-		const proposed = this.roleProposesRole(sourceRole, destRole);
-		const approved = this.roleApprovesRole(sourceRole, destRole);
-		if (proposed || approved)
-		{
-			let msg = '';
-			if (proposed && approved)
-			{
-				msg = 'both proposed and approved teams';
-			}
-			else if (proposed)
-			{
-				msg = 'proposed a team';
-			}
-			else
-			{
-				msg = 'approved a team';
-			}
-			return badgeGenerator(msg);
-		}
-		return false;
 	}
 
 	private readonly badges =

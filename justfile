@@ -45,9 +45,9 @@ test *args: generate
 typecheck: generate
     vp run typecheck
 
-# vp run --cache build
+# vp run build (uncached: vp fails to save this build's cache)
 build: install
-    vp run --cache build
+    vp run build
 
 # Apply safe Fallow fixes locally, then reject remaining dead code
 fallow: install
