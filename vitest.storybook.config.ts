@@ -47,7 +47,6 @@ export default defineConfig(
 					},
 				],
 			},
-			setupFiles: ['./.storybook/vitest.setup.ts'],
 			exclude: ['**/node_modules/**', '**/dist/**', '**/.wrangler/**', '**/migrations/**', '**/scripts/**'],
 		},
 	},
