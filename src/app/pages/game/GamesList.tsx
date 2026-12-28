@@ -57,13 +57,7 @@ export async function GamesList({request}: RequestInfo)
 	// If person and behavior are provided, show filtered behavior games
 	if (personId && behavior)
 	{
-		return BehaviorGamesList(
-			{
-				personId,
-				behavior,
-				url,
-			},
-		);
+		return <BehaviorGamesList personId={personId} behavior={behavior} url={url} />;
 	}
 
 	// Otherwise show all games
