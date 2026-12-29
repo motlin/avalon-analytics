@@ -258,8 +258,8 @@ importers:
         specifier: 1.7.6
         version: 1.7.6(@cloudflare/vite-plugin@1.72.1(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(typescript@7.1.2))(workerd@1.20261203.1)(wrangler@4.171.1(@types/node@26.6.12)(vitest@5.1.2)))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.107.2(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)))(react@19.3.1)(supports-color@10.2.2)(typescript@7.1.2)(wrangler@4.171.1(@types/node@26.6.12)(vitest@5.1.2))(yauzl@3.4.0)
       simple-statistics:
-        specifier: ^8.0.0
-        version: 8.0.0
+        specifier: ^8.0.1
+        version: 8.0.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -4568,8 +4568,8 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
-  simple-statistics@8.0.0:
-    resolution: {integrity: sha512-LiiSF7yROeA/ppntYUT4u1BiSgRPyDktmuNXX6fWFGKMgD69BM7lTwfA8IYProO9BBXlNJNxtm++dIYdrO09Uw==}
+  simple-statistics@8.0.1:
+    resolution: {integrity: sha512-0Cw+gl1jkKu/5gzpPycH4qbgmM7hNgWQK2R/GP6x96jPVZO+MjSt8jPeRCZB17eeLmlIc2DC1IsK6snBURej3Q==}
 
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
@@ -9303,7 +9303,7 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
-  simple-statistics@8.0.0: {}
+  simple-statistics@8.0.1: {}
 
   sirv@3.0.2:
     dependencies:
