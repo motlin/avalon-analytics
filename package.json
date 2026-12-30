@@ -79,7 +79,7 @@
 		"jiti": "^2.7.0",
 		"markdownlint-cli2": "^0.25.0",
 		"playwright": "^1.66.1",
-		"prisma": "^7.10.1",
+		"prisma": "^8.0.1",
 		"storybook": "^11.0.1",
 		"tailwindcss": "^4.3.5",
 		"tsx": "^4.23.16",
